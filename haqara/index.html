@@ -414,10 +414,11 @@ const params=new URLSearchParams(location.search);
 const ROLE=params.get('r')?'remote':'screen';
 const BC=params.has('bc');
 
-let CATS=[],CAT={};
+let CATS=[],CAT={},ALIAS={};
 const hsh=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
 function setBank(arr){
- CATS=(Array.isArray(arr)?arr:[]).filter(c=>c&&c.id&&Array.isArray(c.qs)).map(c=>({id:String(c.id),n:String(c.n||c.id),s:String(c.s||''),qs:c.qs.filter(q=>Array.isArray(q)&&[200,400,600].includes(+q[0])&&q[1]&&q[2]).map(q=>{const x=[+q[0],String(q[1]),String(q[2])];x.h=hsh(String(c.id)+'|'+x[1]);return x})}));
+ ALIAS={};
+ CATS=(Array.isArray(arr)?arr:[]).filter(c=>c&&c.id&&Array.isArray(c.qs)).map(c=>({id:String(c.id),n:String(c.n||c.id),s:String(c.s||''),qs:c.qs.filter(q=>Array.isArray(q)&&[200,400,600].includes(+q[0])&&q[1]&&q[2]).map(q=>{const x=[+q[0],String(q[1]),String(q[2])];x.h=hsh(String(c.id)+'|'+x[1]);if(typeof q[3]==='string'&&q[3])ALIAS[hsh(String(c.id)+'|'+q[3])]=x.h;return x})}));
  CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 }
 const loadBank=()=>fetch('questions.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(setBank);
@@ -595,10 +596,11 @@ function nextTurn(from){
 const SEEN3='haqara-seen-v3',SEEN=new Set();
 const okH=h=>typeof h==='string'&&h.length>0&&h.length<12;
 function saveSeen(){try{localStorage.setItem(SEEN3,JSON.stringify([...SEEN]))}catch(e){}}
-function addSeen(list){let n=0;(Array.isArray(list)?list:[]).slice(0,20000).forEach(h=>{if(okH(h)&&!SEEN.has(h)){SEEN.add(h);n++}});if(n)saveSeen();return n}
+function addSeen(list){let n=0;(Array.isArray(list)?list:[]).slice(0,20000).forEach(h=>{if(okH(h))[h,ALIAS[h]].forEach(k=>{if(k&&!SEEN.has(k)){SEEN.add(k);n++}})});if(n)saveSeen();return n}
 function loadSeen(){
  try{const a=JSON.parse(localStorage.getItem(SEEN3)||'[]');if(Array.isArray(a))a.forEach(h=>{if(okH(h))SEEN.add(h)})}catch(e){}
  try{if(!localStorage.getItem('haqara-seen-mig')){const o=JSON.parse(localStorage.getItem(SEENK)||'{}')||{};Object.keys(o).forEach(c=>{const C=CAT[c];if(C&&Array.isArray(o[c]))o[c].forEach(i=>{const x=C.qs[i];if(x)SEEN.add(x.h)})});localStorage.setItem('haqara-seen-mig','1');saveSeen()}}catch(e){}
+ let a=0;Object.keys(ALIAS).forEach(o=>{if(SEEN.has(o)&&!SEEN.has(ALIAS[o])){SEEN.add(ALIAS[o]);a++}});if(a)saveSeen();
 }
 const freshN=c=>{const C=CAT[c];return C?[200,400,600].map(v=>C.qs.filter(x=>x[0]===v&&!SEEN.has(x.h)).length):[0,0,0]};
 const gamesLeft=c=>Math.min(...freshN(c).map(n=>Math.floor(n/2)));
