@@ -167,6 +167,8 @@ body.rm .top{display:none}
 <button type="button" class="big" data-act="quick">بدء سريع بفئات عشوائية</button>
 </div>
 <button type="button" class="big ghost" id="resume" data-act="resume" hidden>كمّلوا اللعبة اللي فاتت</button>
+<p id="bankErr" class="warnline" hidden>ما قدرنا نحمّل ملف الأسئلة. حدّثوا الصفحة، وتأكدوا من الإنترنت.</p>
+<p class="bankrow"><button type="button" class="lnk" data-act="bank">بنك الأسئلة</button><span id="bankSum"></span></p>
 <div class="rmrow"><svg class="ic" aria-hidden="true"><use href="#i-remote"/></svg><span>الحكم يقدر يتحكم من جواله</span><button type="button" class="lnk" data-act="pair">اربطوا الجوال</button><button type="button" class="lnk" data-act="iam">أنا الحكم وعندي كود</button></div>
 </form>
 </div>
@@ -211,6 +213,7 @@ body.rm .top{display:none}
 <button class="big gold" id="dGo" data-act="dgo" disabled>يلا نبدأ</button>
 <button class="big ghost" id="dRand" data-act="drand">كمّلوها عشوائي</button>
 <button class="big ghost" id="dUndo" data-act="dundo" disabled>رجوع خطوة</button>
+<button class="big ghost" data-act="bank">بنك الأسئلة</button>
 </div>
 </div></section>
 
@@ -384,6 +387,13 @@ body.rm .top{display:none}
 #resN{color:var(--soft);font-weight:700}
 .toast{position:fixed;top:10px;left:50%;z-index:40;transform:translate(-50%,-160%);background:#fff;color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .25s;max-width:calc(100% - 32px);text-align:center}
 .toast.show{transform:translate(-50%,0)}
+.bank{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.bk{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;display:grid;gap:4px}
+.bk span{font-size:13px;color:var(--soft)}
+.bk i{display:block;height:6px;border-radius:9px;background:linear-gradient(to left,#3ddc97 var(--p),rgba(255,255,255,.15) var(--p))}
+textarea{color-scheme:light;width:100%;min-height:110px;border:0;border-radius:12px;padding:10px;font:inherit;font-size:14px;direction:ltr;color:var(--ink);background:#fff}
+.warnline{background:#ffcf1f;color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:800}
+.bankrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--soft);font-size:15px}
 #sndbar{position:fixed;bottom:14px;left:14px;z-index:30;background:#ffcf1f;color:var(--ink);border-radius:999px;padding:6px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style>
 <div id="sheet" class="ovl" hidden><div class="sh" id="sheetBox"><div class="shh"><h3 id="shTitle"></h3><button data-act="shx">إغلاق</button></div><div id="shBody"></div></div></div>
@@ -404,33 +414,13 @@ const params=new URLSearchParams(location.search);
 const ROLE=params.get('r')?'remote':'screen';
 const BC=params.has('bc');
 
-const CATS=[
-{id:'kw',n:'الكويت',s:'تاريخ وأرقام',qs:[[200,'في أي سنة استقلت الكويت؟','1961'],[200,'شنو أطول مبنى في الكويت؟','برج الحمراء'],[200,'شنو أكبر جزيرة كويتية؟','بوبيان'],[400,'شنو اسم أكبر حقل نفط في الكويت؟','حقل برقان'],[400,'شنو اسم أول مدرسة نظامية في الكويت؟','المدرسة المباركية'],[400,'أي جزيرة كويتية سمّاها الإغريق «إيكاروس»؟','فيلكا'],[600,'في أي سنة انكتشف النفط في حقل برقان؟','1938'],[600,'في أي سنة صدّرت الكويت أول شحنة نفط؟','1946'],[600,'منو حاكم الكويت اللي وقّع اتفاقية 1899 مع بريطانيا؟','الشيخ مبارك الصباح (مبارك الكبير)']]},
-{id:'lh',n:'لهجة كويتية',s:'شنو معناها؟',qs:[[200,'شنو معنى «طوفة»؟','جدار'],[200,'شنو معنى «يغشمر»؟','يمزح'],[200,'شنو معنى «قوطي»؟','علبة'],[400,'شنو معنى «بانكة»؟','مروحة'],[400,'شنو معنى «يتحلطم»؟','يتذمّر ويشتكي'],[400,'شنو معنى «جوتي»؟','حذاء'],[600,'شنو معنى «دوشق»؟','فراش (مرتبة)'],[600,'شنو معنى «دروازة»؟','بوابة (بوابة السور)'],[600,'شنو معنى «مطراش»؟','المرسال اللي ينطرش بخبر أو غرض']]},
-{id:'mth',n:'كمّل المثل',s:'أمثال شعبية',qs:[[200,'«اللي ما يعرف الصقر...»','يشويه'],[200,'«الباب اللي يجيك منه الريح...»','سدّه واستريح'],[200,'«اللي ما يطول العنب...»','يقول عنه حامض'],[400,'«اللي يبي الدح...»','ما يقول أح'],[400,'«يا ماخذ القرد على ماله...»','يروح المال ويبقى القرد على حاله'],[400,'«ما يحك ظهرك...»','إلا ظفرك'],[600,'«إذا حجّت البقر...»','على قرونها'],[600,'«حط راسك بين الروس...»','وقول يا قطّاع الروس'],[600,'«يا من شرى له من حلاله...»','علّة']]},
-{id:'tb',n:'زمن الطيبين',s:'تلفزيون وكرتون زمان',qs:[[200,'شنو اسم الساحر الشرير اللي يلاحق السنافر؟','شرشبيل'],[200,'في أي دولة تم إنتاج «افتح يا سمسم» الأصلي؟','الكويت'],[200,'منو اللي مثّل شخصية «حسينوه» في «درب الزلق»؟','عبدالحسين عبدالرضا'],[400,'شنو اسم قطو شرشبيل؟','هرهور'],[400,'شنو الاسم الياباني الأصلي لـ«الكابتن ماجد»؟','تسوباسا'],[400,'في أي سنة انعرض «درب الزلق» أول مرة؟','1977'],[600,'سلاحف النينجا تسمّت على أسماء منو؟','فنانين عصر النهضة الإيطالي: ليوناردو ورافائيل ودوناتيلو ومايكل أنجلو'],[600,'في «درب الزلق»، شنو اسم الشخصية اللي مثّلها سعد الفرج؟','سعد، أخو حسينوه'],[600,'شنو اسم الروبوت العملاق اللي يقوده «دوق فليد»؟','غرندايزر']]},
-{id:'sea',n:'البحر والغوص',s:'زمن الغوص على اللؤلؤ',qs:[[200,'شنو يسمّون قائد السفينة؟','النوخذة'],[200,'شنو يسمّون اللي ينزل قاع البحر يطلّع المحار؟','الغيص'],[200,'شنو اسم موسم رجوع سفن الغوص للديرة؟','القفّال'],[400,'شنو اسم البحّار اللي يسحب الغيص من الماي بالحبل؟','السيب'],[400,'شنو اسم المطرب اللي يغني على ظهر السفينة؟','النهّام'],[400,'شنو اسم المشبك اللي يسد فيه الغيص خشمه؟','الفطام'],[600,'شنو اسم الكيس اللي يجمع فيه الغيص المحار؟','الديين'],[600,'شنو يسمّون الأولاد الصغار اللي يشتغلون على السفينة ويتعلمون؟','التبّاب'],[600,'شنو اسم يوم طلوع السفن لموسم الغوص؟','الدشّة']]},
-{id:'gulf',n:'الخليج العربي',s:'دول الخليج',qs:[[200,'شنو عاصمة سلطنة عُمان؟','مسقط'],[200,'كم إمارة في دولة الإمارات؟','7'],[200,'في أي سنة تأسس مجلس التعاون الخليجي؟','1981'],[400,'في أي سنة قام اتحاد الإمارات العربية المتحدة؟','1971'],[400,'شنو اسم الجسر اللي يربط السعودية بالبحرين؟','جسر الملك فهد'],[400,'شنو كانت عاصمة الدولة السعودية الأولى؟','الدرعية'],[600,'في أي مدينة تأسس مجلس التعاون الخليجي؟','أبوظبي'],[600,'أي إمارة انضمت لاتحاد الإمارات متأخر سنة 1972؟','رأس الخيمة'],[600,'شنو اسم الموقع الأثري في البحرين المسجّل بقائمة التراث العالمي؟','قلعة البحرين']]},
-{id:'geo',n:'جغرافيا',s:'جبال وأنهار وبحار',qs:[[200,'شنو أعمق بحيرة في العالم؟','بحيرة بايكال'],[200,'شنو أخفض نقطة على اليابسة؟','البحر الميت'],[200,'شنو أكبر جزيرة في العالم؟','جرينلاند'],[400,'شنو أطول سلسلة جبال في العالم فوق اليابسة؟','جبال الأنديز'],[400,'شنو أطول نهر في أوروبا؟','نهر الفولغا'],[400,'في أي قارة تقع صحراء أتاكاما؟','أمريكا الجنوبية'],[600,'شنو المضيق اللي يفصل آسيا عن أمريكا الشمالية؟','مضيق بيرينغ'],[600,'شنو أعلى شلال في العالم؟','شلالات أنجل في فنزويلا'],[600,'شنو الدولة اللي تقع في أنصاف الكرة الأرضية الأربعة كلها؟','كيريباتي']]},
-{id:'cap',n:'دول وعواصم',s:'عواصم صعبة',qs:[[200,'شنو عاصمة كندا؟','أوتاوا'],[200,'شنو عاصمة أستراليا؟','كانبرا'],[200,'شنو عاصمة تركيا؟','أنقرة'],[400,'شنو عاصمة نيوزيلندا؟','ويلينغتون'],[400,'شنو عاصمة البرازيل؟','برازيليا'],[400,'شنو عاصمة كازاخستان؟','أستانا'],[600,'شنو عاصمة ميانمار؟','نايبيداو'],[600,'شنو عاصمة بوتان؟','تيمفو'],[600,'شنو الدولة اللي عندها ثلاث عواصم؟','جنوب أفريقيا']]},
-{id:'his',n:'تاريخ',s:'أحداث وسنوات',qs:[[200,'في أي سنة بدت الحرب العالمية الأولى؟','1914'],[200,'في أي سنة طاح جدار برلين؟','1989'],[200,'منو القائد اللي استرجع القدس سنة 1187م؟','صلاح الدين الأيوبي'],[400,'في أي سنة فتح العثمانيين القسطنطينية؟','1453'],[400,'أي حضارة بنت مدينة «ماتشو بيتشو»؟','الإنكا'],[400,'منو أول إنسان طلع للفضاء؟','يوري غاغارين'],[600,'شنو المعركة اللي انتصر فيها المسلمين على الفرس بقيادة سعد بن أبي وقاص؟','القادسية'],[600,'منو الفرعون اللي انكتشفت مقبرته كاملة سنة 1922؟','توت عنخ آمون'],[600,'شنو اسم المعاهدة اللي أنهت الحرب العالمية الأولى مع ألمانيا؟','معاهدة فرساي']]},
-{id:'sci',n:'علوم',s:'كيمياء وفيزياء',qs:[[200,'شنو العنصر اللي رمزه الكيميائي Fe؟','الحديد'],[200,'شنو أصلب مادة طبيعية؟','الألماس'],[200,'شنو أكثر غاز موجود في الغلاف الجوي؟','النيتروجين'],[400,'شنو العنصر اللي رمزه الكيميائي Au؟','الذهب'],[400,'كم درجة غليان الماي بالفهرنهايت؟','212'],[400,'منو العالم اللي رتّب الجدول الدوري للعناصر؟','ديمتري مندلييف'],[600,'شنو الفلز الوحيد اللي يكون سائل بدرجة حرارة الغرفة؟','الزئبق'],[600,'كم سرعة الضوء تقريباً؟','حوالي 300 ألف كيلومتر في الثانية'],[600,'شنو وحدة قياس المقاومة الكهربائية؟','الأوم']]},
-{id:'space',n:'فضاء',s:'كواكب ونجوم',qs:[[200,'كم كوكب في المجموعة الشمسية؟','8'],[200,'شنو أكبر كوكب في المجموعة الشمسية؟','المشتري'],[200,'شنو الكوكب اللي يسمّونه الكوكب الأحمر؟','المريخ'],[400,'شنو أشد كوكب حرارة في المجموعة الشمسية؟','الزهرة'],[400,'شنو اسم الرحلة اللي نزل فيها أول إنسان على القمر؟','أبولو 11'],[400,'شنو أقرب نجم للأرض؟','الشمس'],[600,'شنو أكبر قمر في المجموعة الشمسية؟','غانيميد، قمر المشتري'],[600,'كم دقيقة تقريباً ياخذ ضوء الشمس عشان يوصل الأرض؟','حوالي 8 دقايق'],[600,'شنو اسم أبعد مسبار صنعه الإنسان عن الأرض؟','فوييجر 1']]},
-{id:'body',n:'جسم الإنسان',s:'صحة وتشريح',qs:[[200,'شنو أكبر عضو في جسم الإنسان؟','الجلد'],[200,'كم سن عند الإنسان البالغ؟','32'],[200,'كم حجرة في قلب الإنسان؟','4'],[400,'شنو أصغر عظمة في جسم الإنسان؟','الرِّكاب في الأذن'],[400,'شنو أكبر غدة في جسم الإنسان؟','الكبد'],[400,'شنو الفيتامين اللي يصنعه الجسم من الشمس؟','فيتامين د'],[600,'شنو اسم الصمام اللي بين الأذين الأيسر والبطين الأيسر؟','الصمام التاجي (الميترالي)'],[600,'شنو اسم البروتين اللي يحمل الأكسجين في الدم؟','الهيموغلوبين'],[600,'شنو أطول عظمة في جسم الإنسان؟','عظمة الفخذ']]},
-{id:'ani',n:'حيوانات',s:'عالم الحيوان',qs:[[200,'شنو الحيوان الثديي الوحيد اللي يطير طيران حقيقي؟','الخفاش'],[200,'شنو أسرع حيوان بري؟','الفهد (الشيتا)'],[200,'كم قلب عند الأخطبوط؟','3'],[400,'شنو لون دم الأخطبوط؟','أزرق'],[400,'شنو أكبر حيوان عاش على الأرض؟','الحوت الأزرق'],[400,'شنو الحيوان الثديي صاحب أطول فترة حمل؟','الفيل، حوالي 22 شهر'],[600,'كم حجرة في معدة البقرة؟','4'],[600,'شنو الطائر الوحيد اللي يقدر يطير لورا؟','الطائر الطنّان'],[600,'شنو الحيوان اللي بصمات أصابعه تشبه بصمات الإنسان؟','الكوالا']]},
-{id:'food',n:'أكل',s:'أطباق ومكونات',qs:[[200,'شنو أغلى بهار في العالم؟','الزعفران'],[200,'طبق «الباييا» من أي بلد؟','إسبانيا'],[200,'شنو المكون الأساسي في «الجواكامولي»؟','الأفوكادو'],[400,'شنو اسم الطبق الياباني اللي هو سمك ني بدون رز؟','ساشيمي'],[400,'جبن «البارميزان» من أي دولة؟','إيطاليا'],[400,'شنو اسم المخلل الكوري المشهور من الملفوف؟','كيمتشي'],[600,'«الفانيلا» تنستخرج من أي نبات؟','زهرة الأوركيد (السحلبية)'],[600,'شنو اسم الصلصة الإيطالية من الريحان والصنوبر والثوم والجبن؟','البيستو'],[600,'شنو اسم أغلى صنف لحم بقري ياباني؟','واغيو، ومنه لحم كوبي']]},
-{id:'spt',n:'رياضة',s:'أولمبياد وألعاب',qs:[[200,'كم حلقة في شعار الأولمبياد؟','5'],[200,'كم لاعب لكل فريق داخل ملعب كرة السلة؟','5'],[200,'وين أقيمت أول ألعاب أولمبية حديثة سنة 1896؟','أثينا'],[400,'كم دقيقة مدة الجولة في الملاكمة الاحترافية؟','3 دقايق'],[400,'في أي رياضة يقولون «هول إن ون»؟','الغولف'],[400,'في أي رياضة فيه «تاتش داون»؟','كرة القدم الأمريكية'],[600,'كم كيلومتر طول سباق الماراثون؟','42.195 كيلومتر'],[600,'في أي مدينة أقيمت أولمبياد 2016؟','ريو دي جانيرو'],[600,'منو صاحب أكثر ميداليات ذهبية أولمبية في التاريخ؟','مايكل فيلبس']]},
-{id:'fb',n:'كرة القدم',s:'كؤوس وأبطال',qs:[[200,'منو فاز بكأس العالم 2022؟','الأرجنتين'],[200,'كم دقيقة مدة الشوط في كرة القدم؟','45'],[200,'في أي سنة شاركت الكويت لأول مرة في كأس العالم؟','1982'],[400,'في أي سنة فازت الكويت بكأس آسيا؟','1980'],[400,'وين أقيم أول كأس عالم سنة 1930؟','الأوروغواي'],[400,'منو فاز بكأس العالم 2010؟','إسبانيا'],[600,'أي نادي كويتي فاز بكأس الاتحاد الآسيوي 3 مرات؟','نادي الكويت'],[600,'أي منتخب استضاف كأس العالم 1966 وفاز فيه؟','إنجلترا'],[600,'منو سجّل «هدف القرن» في كأس العالم 1986؟','دييغو مارادونا']]},
-{id:'car',n:'سيارات',s:'ماركات ومصانع',qs:[[200,'شركة «تويوتا» من أي دولة؟','اليابان'],[200,'شركة «فيراري» من أي دولة؟','إيطاليا'],[200,'شنو الشركة اللي تصنع «لاند كروزر»؟','تويوتا'],[400,'شنو الشركة اللي تصنع «باترول»؟','نيسان'],[400,'ماركة «لكزس» تابعة لأي شركة؟','تويوتا'],[400,'شركة «فولفو» أصلها من أي دولة؟','السويد'],[600,'كم حلقة في شعار «أودي»؟','4'],[600,'شنو معنى «فولكس فاجن» بالألماني؟','سيارة الشعب'],[600,'شركة «سكودا» من أي دولة؟','التشيك']]},
-{id:'tech',n:'تكنولوجيا',s:'شركات وأجهزة',qs:[[200,'في أي سنة نزل أول آيفون؟','2007'],[200,'شنو اسم الشركة الأم لجوجل؟','ألفابت'],[200,'منو مؤسس «أمازون»؟','جيف بيزوس'],[400,'كم «بت» في «البايت» الواحد؟','8'],[400,'في أي سنة تأسست شركة أبل؟','1976'],[400,'منو أسس مايكروسوفت مع بيل غيتس؟','بول ألن'],[600,'حرف G في «5G» شنو يعني؟','الجيل'],[600,'منو يعتبر أبو الكمبيوتر اللي صمّم «المحرك التحليلي»؟','تشارلز باباج'],[600,'في أي سنة تأسست شركة جوجل؟','1998']]},
-{id:'brand',n:'ماركات وشركات',s:'من وين أصلها؟',qs:[[200,'شركة «إيكيا» من أي دولة؟','السويد'],[200,'شركة «سامسونج» من أي دولة؟','كوريا الجنوبية'],[200,'شركة «نوكيا» من أي دولة؟','فنلندا'],[400,'شركة «أديداس» من أي دولة؟','ألمانيا'],[400,'ساعات «رولكس» من أي دولة؟','سويسرا'],[400,'شركة «ليغو» من أي دولة؟','الدنمارك'],[600,'«نايكي» تسمّت على اسم إلهة إغريقية، إلهة شنو؟','إلهة النصر'],[600,'اسم «ستاربكس» مأخوذ من شنو؟','شخصية في رواية «موبي ديك»'],[600,'منو مؤسسة ماركة «شانيل»؟','كوكو شانيل']]},
-{id:'inv',n:'اختراعات',s:'مخترعين واكتشافات',qs:[[200,'منو اكتشف البنسلين؟','ألكسندر فليمنغ'],[200,'منو سوّوا أول طيران بطيارة بمحرك سنة 1903؟','الأخوين رايت'],[200,'منو اخترع الهاتف حسب المشهور؟','ألكسندر غراهام بيل'],[400,'منو اخترع الطباعة بالحروف المتحركة في أوروبا؟','يوهان غوتنبرغ'],[400,'منو العالم المسلم اللي يعتبر أبو علم البصريات؟','ابن الهيثم'],[400,'منو اخترع الديناميت؟','ألفريد نوبل'],[600,'منو اخترع شبكة الويب العالمية؟','تيم بيرنرز لي'],[600,'منو العالم المسلم اللي ينسب له علم الجبر؟','الخوارزمي'],[600,'منو العالم اللي قال إن الأرض تدور حول الشمس في النموذج الحديث؟','نيكولاس كوبرنيكوس']]},
-{id:'ar',n:'لغة عربية',s:'مفردات وقواعد',qs:[[200,'كم عدد حروف اللغة العربية؟','28'],[200,'شنو ضد «الشجاعة»؟','الجبن'],[200,'شنو جمع «بحر»؟','بحار أو أبحُر أو بحور'],[400,'شنو مفرد «دُمى»؟','دُمية'],[400,'شنو معنى «الهِزَبْر»؟','الأسد'],[400,'شنو جمع «ليلة»؟','ليالٍ'],[600,'شنو معنى «السَّغَب»؟','الجوع'],[600,'شنو مثنى «أب» في حالة الرفع؟','أبوان'],[600,'شنو علامة النصب الأصلية؟','الفتحة']]},
-{id:'lit',n:'أدب وشعر',s:'شعراء وكتّاب',qs:[[200,'منو صاحب البيت «الخيل والليل والبيداء تعرفني»؟','المتنبي'],[200,'منو الشاعر الملقب بـ«أمير الشعراء»؟','أحمد شوقي'],[200,'منو كاتب رواية «البؤساء»؟','فيكتور هوغو'],[400,'منو ترجم «كليلة ودمنة» للعربي؟','ابن المقفّع'],[400,'منو صاحب المعلقة اللي تبدأ «قفا نبكِ من ذكرى حبيب ومنزل»؟','امرؤ القيس'],[400,'منو كاتب «دون كيخوته»؟','ميغيل دي سرفانتس'],[600,'منو أول أديب عربي فاز بجائزة نوبل للأدب؟','نجيب محفوظ'],[600,'منو مؤلف كتاب «البخلاء»؟','الجاحظ'],[600,'منو كتب كلمات النشيد الوطني الكويتي؟','أحمد مشاري العدواني']]},
-{id:'rel',n:'معلومات دينية',s:'القرآن الكريم',qs:[[200,'كم سورة في القرآن الكريم؟','114'],[200,'شنو أطول سورة في القرآن؟','البقرة'],[200,'شنو السورة اللي ما تبدأ بالبسملة؟','التوبة'],[400,'شنو أقصر سورة في القرآن؟','الكوثر'],[400,'كم نبي انذكر اسمه في القرآن؟','25'],[400,'شنو السورة اللي تنذكر فيها البسملة مرتين؟','النمل'],[600,'شنو أطول آية في القرآن؟','آية الدَّين في سورة البقرة'],[600,'منو أكثر نبي تكرر اسمه في القرآن؟','موسى عليه السلام'],[600,'شنو السورة اللي اسمها اسم معدن؟','الحديد']]},
-{id:'lgz',n:'ألغاز وذكاء',s:'شغّلوا مخكم',qs:[[200,'شي كل ما أخذت منه يكبر؟','الحفرة'],[200,'أخت خالك ومو خالتك، منو تكون؟','أمك'],[200,'كم مرة تقدر تطرح 1 من 100؟','مرة وحدة، بعدها يصير 99'],[400,'واحد عنده 3 بنات، وكل بنت عندها أخو واحد. كم عدد عياله؟','4: ثلاث بنات وولد'],[400,'شي تشوفه في «الليل» ثلاث مرات وفي «النهار» مرة؟','حرف اللام'],[400,'عندك 3 تفاحات وأخذت منها 2، كم تفاحة عندك؟','2، اللي أخذتها'],[600,'في سباق، إذا تعدّيت اللي بالمركز الثاني، أنت بأي مركز؟','الثاني'],[600,'راعي عنده 17 خروف، ماتت كلها إلا 9. كم باقي؟','9'],[600,'شنو الرقم اللي إذا ضربته بأي رقم يعطيك نفس النتيجة دايماً؟','الصفر']]}
-];
-const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+let CATS=[],CAT={};
+const hsh=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
+function setBank(arr){
+ CATS=(Array.isArray(arr)?arr:[]).filter(c=>c&&c.id&&Array.isArray(c.qs)).map(c=>({id:String(c.id),n:String(c.n||c.id),s:String(c.s||''),qs:c.qs.filter(q=>Array.isArray(q)&&[200,400,600].includes(+q[0])&&q[1]&&q[2]).map(q=>{const x=[+q[0],String(q[1]),String(q[2])];x.h=hsh(String(c.id)+'|'+x[1]);return x})}));
+ CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+}
+const loadBank=()=>fetch('questions.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(setBank);
 const VAL=[200,200,400,400,600,600];
 
 const HAQ={
@@ -601,13 +591,26 @@ function nextTurn(from){
  for(let g=0;g<2*n;g++){j=(j+1)%n;if(S.teams[j].skip){S.teams[j].skip=false;sk.push(j);continue}return [j,sk]}
  return [(from+1)%n,sk];
 }
-const loadSeen=()=>{try{return JSON.parse(localStorage.getItem(SEENK))||{}}catch(e){return {}}};
-function markSeen(c,qi){try{const s=loadSeen();s[c]=s[c]||[];if(!s[c].includes(qi))s[c].push(qi);if(s[c].length>=CAT[c].qs.length)s[c]=[qi];localStorage.setItem(SEENK,JSON.stringify(s))}catch(e){}}
+/* questions that already showed never come back: kept per browser, and carried by the judge's phone */
+const SEEN3='haqara-seen-v3',SEEN=new Set();
+const okH=h=>typeof h==='string'&&h.length>0&&h.length<12;
+function saveSeen(){try{localStorage.setItem(SEEN3,JSON.stringify([...SEEN]))}catch(e){}}
+function addSeen(list){let n=0;(Array.isArray(list)?list:[]).slice(0,20000).forEach(h=>{if(okH(h)&&!SEEN.has(h)){SEEN.add(h);n++}});if(n)saveSeen();return n}
+function loadSeen(){
+ try{const a=JSON.parse(localStorage.getItem(SEEN3)||'[]');if(Array.isArray(a))a.forEach(h=>{if(okH(h))SEEN.add(h)})}catch(e){}
+ try{if(!localStorage.getItem('haqara-seen-mig')){const o=JSON.parse(localStorage.getItem(SEENK)||'{}')||{};Object.keys(o).forEach(c=>{const C=CAT[c];if(C&&Array.isArray(o[c]))o[c].forEach(i=>{const x=C.qs[i];if(x)SEEN.add(x.h)})});localStorage.setItem('haqara-seen-mig','1');saveSeen()}}catch(e){}
+}
+const freshN=c=>{const C=CAT[c];return C?[200,400,600].map(v=>C.qs.filter(x=>x[0]===v&&!SEEN.has(x.h)).length):[0,0,0]};
+const gamesLeft=c=>Math.min(...freshN(c).map(n=>Math.floor(n/2)));
+const catOK=c=>gamesLeft(c)>=1;
+const okCats=()=>CATS.filter(c=>catOK(c.id)).map(c=>c.id);
+const qTxt=n=>n===1?'سؤال واحد':n===2?'سؤالين':n<=10?`${n} أسئلة`:`${n} سؤال`;
+const gamesTxt=g=>g<=0?'خلصت أسئلتها':g===1?'تكفي لعبة وحدة':g===2?'تكفي لعبتين':`تكفي ${g} ألعاب`;
 function buildBoard(){
- const seen=loadSeen();S.board={};
+ S.board={};
  S.cats.forEach(c=>{
-  const qs=CAT[c].qs,sn=seen[c]||[],slots=[];
-  [200,400,600].forEach(v=>{const idx=qs.map((x,i)=>x[0]===v?i:-1).filter(i=>i>=0);slots.push(...shuffle(idx.filter(i=>!sn.includes(i))).concat(shuffle(idx.filter(i=>sn.includes(i)))).slice(0,2))});
+  const qs=CAT[c].qs,slots=[];
+  [200,400,600].forEach(v=>{const idx=qs.map((x,i)=>x[0]===v?i:-1).filter(i=>i>=0);slots.push(...shuffle(idx.filter(i=>!SEEN.has(qs[i].h))).concat(shuffle(idx.filter(i=>SEEN.has(qs[i].h)))).slice(0,2))});
   S.board[c]=slots;
  });
 }
@@ -698,7 +701,7 @@ function openQ(k){
  if(T.force&&VAL[s]!==600&&has600()){toast(`${T.name} عليهم «دزّة»: لازم سؤال 600`);return}
  snap();T.force=false;
  S.q={k,c,slot:s,v:VAL[s],ans:S.turn,team:S.turn,stage:'main',left:S.time,tot:S.time,paused:false,e:{}};
- S.screen='q';markSeen(c,S.board[c][s]);logEv(`${T.name} اختاروا ${CAT[c].n} ${VAL[s]}`);render();snd('pick');
+ S.screen='q';const qx=qOf(c,s);if(addSeen([qx.h]))tx({type:'seen',list:[qx.h]});logEv(`${T.name} اختاروا ${CAT[c].n} ${VAL[s]}`);render();snd('pick');
 }
 function toChance(){const q=S.q;if(!q||q.stage!=='main'||S.pend)return;snap();q.stage='chance';q.left=q.tot=S.chance;q.paused=false;logEv(chanceLab(q));render();snd('wrong')}
 function reveal(){const q=S.q;if(!q||q.stage==='shown')return;snap();q.stage='shown';render()}
@@ -728,13 +731,18 @@ function resolve(w){
 }
 function readForm(){const n=+$('#nt').value;return {n,per:+$('#per').value,time:+$('#tm').value,chance:+$('#tc').value,names:Array.from({length:n},(_,i)=>{const el=$('#nm'+i);return el?el.value:''})}}
 function newGame(cfg,quick){
+ if(!CATS.length){toast('لحظة، نحمّل الأسئلة…');return}
  const n=Math.min(6,Math.max(2,Math.round(+cfg.n)||2)),mx=Math.min(6,Math.floor(24/n));
  S=fresh();hist=[];saved=null;
  S.n=n;S.per=Math.min(mx,Math.max(2,Math.round(+cfg.per)||3));
  S.time=[30,45,60,90].includes(+cfg.time)?+cfg.time:60;S.chance=[15,20,30].includes(+cfg.chance)?+cfg.chance:20;
  S.teams=Array.from({length:n},(_,i)=>mkTeam((String((cfg.names||[])[i]||'').trim().slice(0,20))||TEAM_DEF[i]));
- if(quick){S.cats=shuffle(CATS.map(c=>c.id)).slice(0,n*S.per);startGame()}
- else{S.screen='draft';render()}
+ if(quick){
+  const pool=okCats();
+  if(pool.length>=n*S.per){S.cats=shuffle(pool).slice(0,n*S.per);startGame();return}
+  S.screen='draft';render();toast(`ما فيه فئات كافية فيها أسئلة جديدة. اختاروا فئات أقل، أو شوفوا «بنك الأسئلة»`);return;
+ }
+ S.screen='draft';render();
 }
 function startGame(){
  if(S.screen!=='draft'&&S.screen!=='setup')return;
@@ -748,9 +756,9 @@ function startGame(){
   setTimeout(()=>{if(mKind==='deal')closeModal()},9000);
  }
 }
-function pickCat(id){if(S.screen!=='draft'||!CAT[id]||S.cats.length>=S.n*S.per||S.cats.includes(id))return;snap();S.cats.push(id);render();snd('pick')}
+function pickCat(id){if(S.screen!=='draft'||!CAT[id]||S.cats.length>=S.n*S.per||S.cats.includes(id))return;if(!catOK(id)){toast('هالفئة خلصت أسئلتها الجديدة');return}snap();S.cats.push(id);render();snd('pick')}
 function draftUndo(){if(S.screen!=='draft'||!S.cats.length)return;snap();S.cats.pop();render()}
-function draftRand(){if(S.screen!=='draft')return;snap();const rest=shuffle(CATS.map(c=>c.id).filter(x=>!S.cats.includes(x)));while(S.cats.length<S.n*S.per&&rest.length)S.cats.push(rest.pop());render()}
+function draftRand(){if(S.screen!=='draft')return;snap();const rest=shuffle(okCats().filter(x=>!S.cats.includes(x)));while(S.cats.length<S.n*S.per&&rest.length)S.cats.push(rest.pop());render();if(S.cats.length<S.n*S.per)toast('ما فيه فئات كافية فيها أسئلة جديدة')}
 function setScores(vals){if(!Array.isArray(vals))return;snap();vals.forEach((v,i)=>{const x=parseInt(v,10);if(S.teams[i]&&!isNaN(x))S.teams[i].score=x});render()}
 function keepNew(scr){const o=S;S=fresh();S.n=o.n;S.per=o.per;S.time=o.time;S.chance=o.chance;S.teams=o.teams.map(T=>mkTeam(T.name));S.screen=scr;hist=[]}
 function toSetup(){keepNew('setup');saved=null;try{localStorage.removeItem(KEY)}catch(e){}closeModal();fillSetup();render()}
@@ -783,7 +791,7 @@ function renderTeams(){
 }
 function boardView(){
  const T=S.teams[S.turn],f=T.force&&has600();
- return `<div class="board">${S.cats.map(c=>`<div class="cat"><h3>${CAT[c].n}</h3><div class="tiles">${VAL.map((v,s)=>{const k=c+'-'+s,u=S.used[k];if(u)return u.w<0?`<button class="tile un" disabled>${v}</button>`:`<button class="tile u t${u.w}" disabled>${v}</button>`;return `<button class="tile${f&&v!==600?' dim':''}" data-act="tile" data-k="${k}">${v}</button>`}).join('')}</div></div>`).join('')}</div><p class="hint">دور <span class="pill t${S.turn}">${esc(T.name)}</span> يختار سؤال${f?' · عليهم «دزّة»: سؤال 600 بس':''}</p>`;
+ return `<div class="board">${S.cats.map(c=>`<div class="cat"><h3>${esc(CAT[c].n)}</h3><div class="tiles">${VAL.map((v,s)=>{const k=c+'-'+s,u=S.used[k];if(u)return u.w<0?`<button class="tile un" disabled>${v}</button>`:`<button class="tile u t${u.w}" disabled>${v}</button>`;return `<button class="tile${f&&v!==600?' dim':''}" data-act="tile" data-k="${k}">${v}</button>`}).join('')}</div></div>`).join('')}</div><p class="hint">دور <span class="pill t${S.turn}">${esc(T.name)}</span> يختار سؤال${f?' · عليهم «دزّة»: سؤال 600 بس':''}</p>`;
 }
 function fitBoard(){
  const b=$('#center .board');if(!b)return;
@@ -809,7 +817,7 @@ function qView(){
  if(rm)ctl=`<p class="rmnote">${ico('remote')}الحكم يدير السؤال من الجوال</p>`;
  else if(sh)ctl=`<p class="ask">منو جاوب صح؟</p><div class="who3">${S.teams.map((T,i)=>`<button class="big bt t${i}" data-act="win" data-w="${i}">${esc(T.name)}<small>+${gain(q,i)}</small></button>`).join('')}<button class="big ghost" data-act="win" data-w="-1">محد<small>${q.e.trap!=null?'−'+q.v+' على '+esc(nm(q.e.trap)):'بدون نقاط'}</small></button></div>`;
  else ctl=`<div class="qctl"><button class="big" data-act="reveal">اكشف الجواب</button>${q.stage==='main'?`<button class="big ghost" data-act="chance">غلط، ${esc(chanceLab(q))}</button>`:''}<button class="big ghost" data-act="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button>${q.stage==='main'?'<button class="lnk" data-act="cancelq">رجوع للوحة</button>':''}</div>`;
- return `<div class="qv ${ch?'tx':'t'+q.ans}"><div class="qhead"><span class="qcat">${c.n}</span><span class="qval disp">${q.v}</span></div>${who}<div class="qmid${sh?' sh':''}">${ring}<p class="qtext">${x[1]}</p></div>${ef?`<div class="effs">${ef}</div>`:''}${sh?`<div class="ans"><small>الجواب</small><b>${x[2]}</b></div>`:''}${ctl}</div>`;
+ return `<div class="qv ${ch?'tx':'t'+q.ans}"><div class="qhead"><span class="qcat">${esc(c.n)}</span><span class="qval disp">${q.v}</span></div>${who}<div class="qmid${sh?' sh':''}">${ring}<p class="qtext">${esc(x[1])}</p></div>${ef?`<div class="effs">${ef}</div>`:''}${sh?`<div class="ans"><small>الجواب</small><b>${esc(x[2])}</b></div>`:''}${ctl}</div>`;
 }
 function drawTime(){
  const q=S.q,r=$('#ring');if(!q||!r)return;
@@ -818,10 +826,10 @@ function drawTime(){
  r.classList.toggle('low',L<=5&&!q.paused);r.classList.toggle('pz',q.paused);
 }
 function renderDraft(){
- const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n;
+ const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n,avail=okCats().filter(id=>!S.cats.includes(id)).length,short=!done&&avail<tot-n;
  $('#dTitle').innerHTML=done?'الفئات جاهزة':`دور <span class="pill t${dr}">${esc(nm(dr))}</span> يختار فئة`;
- $('#dSub').textContent=done?'اضغطوا «يلا نبدأ» وتتوزع الحقارات':`الاختيار ${Math.floor(n/S.n)+1} من ${S.per} لكل فريق · ${n} من ${tot}`;
- $('#catGrid').innerHTML=CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n;return `<button class="cc${by>=0?' on t'+by:''}" data-act="pick" data-c="${c.id}"${by>=0||done?' disabled':''}><b class="disp">${c.n}</b><span>${c.s}</span>${by>=0?`<em>${esc(nm(by))}</em>`:''}</button>`}).join('');
+ $('#dSub').textContent=done?'اضغطوا «يلا نبدأ» وتتوزع الحقارات':short?(avail?`ما يكفي: باقي ${avail} فئات فيها أسئلة جديدة وتحتاجون ${tot-n}. قللوا الفئات من الإعدادات، أو صفّروا السجل من «بنك الأسئلة».`:'كل الفئات خلصت أسئلتها الجديدة. تقدرون تصفّرون السجل من «بنك الأسئلة».'):`الاختيار ${Math.floor(n/S.n)+1} من ${S.per} لكل فريق · ${n} من ${tot}`;
+ $('#catGrid').innerHTML=CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n,g=gamesLeft(c.id),ex=by<0&&g<1;return `<button class="cc${by>=0?' on t'+by:''}" data-act="pick" data-c="${esc(c.id)}"${by>=0||done||ex?' disabled':''}><b class="disp">${esc(c.n)}</b><span>${esc(c.s)}</span><em>${by>=0?esc(nm(by)):gamesTxt(g)}</em></button>`}).join('');
  $('#dGo').disabled=!done;$('#dUndo').disabled=!n;$('#dRand').disabled=done;
 }
 function rankOf(){return S.teams.map((_,i)=>i).sort((a,b)=>S.teams[b].score-S.teams[a].score)}
@@ -859,7 +867,7 @@ function render(){
  if(g){renderTeams();$('#center').innerHTML=S.screen==='q'?qView():boardView();fitBoard()}
  if(S.screen==='q'){drawTime();startTick()}else stopTick();
  if(S.screen==='end')renderEnd();
- renderSheet();syncReact();save();bcast();
+ renderSheet();syncReact();save();bcast();bankSum();
  const sc=S.screen==='q'?'board':S.screen;if(sc!==lastScr){lastScr=sc;window.scrollTo(0,0)}
 }
 function startTick(){if(iv)return;last=performance.now();iv=setInterval(step,200)}
@@ -876,7 +884,7 @@ function step(){
 }
 function menu(){
  const g=S.screen==='board'||S.screen==='q';
- openModal(`<h3 class="mt">القائمة</h3><div class="mlist"><button class="btn" data-act="pair">${ico('remote')}تحكم من جوال الحكم</button><button class="btn" data-act="test">جرّب الصوت</button><button class="btn" data-act="m-rules">القوانين والحقارات</button>${g?'<button class="btn" data-act="m-score">تعديل النقاط</button><button class="btn" data-act="m-end">إنهاء اللعبة وعرض النتيجة</button>':''}${S.screen!=='setup'?'<button class="btn" data-act="m-new">لعبة جديدة</button>':''}<button class="btn w" data-act="m-close">إغلاق</button></div>`,true,false,'menu');
+ openModal(`<h3 class="mt">القائمة</h3><div class="mlist"><button class="btn" data-act="pair">${ico('remote')}تحكم من جوال الحكم</button><button class="btn" data-act="test">جرّب الصوت</button><button class="btn" data-act="bank">بنك الأسئلة</button><button class="btn" data-act="m-rules">القوانين والحقارات</button>${g?'<button class="btn" data-act="m-score">تعديل النقاط</button><button class="btn" data-act="m-end">إنهاء اللعبة وعرض النتيجة</button>':''}${S.screen!=='setup'?'<button class="btn" data-act="m-new">لعبة جديدة</button>':''}<button class="btn w" data-act="m-close">إغلاق</button></div>`,true,false,'menu');
 }
 function scoreModal(){
  openModal(`<h3 class="mt">تعديل النقاط</h3><div class="mform">${S.teams.map((T,i)=>`<label for="se${i}">${esc(T.name)}<input id="se${i}" type="number" inputmode="numeric" step="100" value="${T.score}"></label>`).join('')}</div><div class="mbtn"><button class="big" data-act="m-scoresave">حفظ</button><button class="big ghost" data-act="m-close">إلغاء</button></div>`,true,false,'score');
@@ -910,7 +918,7 @@ function tx(m){host.conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}})}
 function bcast(){if(host.conns.length)tx({type:'s',s:S})}
 function onRemote(m,c){
  if(!m||typeof m!=='object')return;
- if(m.act==='hello'){try{c.send({type:'s',s:S})}catch(e){}return}
+ if(m.act==='hello'){const n=addSeen(m.seen);try{c.send({type:'s',s:S});c.send({type:'seen',list:[...SEEN]})}catch(e){}if(n){toast(`انضاف ${qTxt(n)} للسجل من جوال الحكم`);render()}return}
  if(mKind&&mKind!=='react')closeModal();
  closeAnn();closeRes();
  doAct(m);
@@ -975,6 +983,25 @@ function codeModal(){
  openModal(`<h3 class="mt">أنا الحكم</h3><p>اكتب الكود اللي طالع على الشاشة الكبيرة (من «تحكم من جوال الحكم»).</p><label class="fl" for="cin">الكود<input id="cin" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" style="direction:ltr;text-align:center;letter-spacing:.2em"></label><div class="mbtn"><button class="big" data-act="goremote">اربط</button><button class="big ghost" data-act="m-close">إلغاء</button></div>`,true,false,'code');
 }
 
+function bankModal(){
+ const tot=CATS.reduce((a,c)=>a+c.qs.length,0),seen=CATS.reduce((a,c)=>a+c.qs.filter(x=>SEEN.has(x.h)).length,0);
+ openModal(`<h3 class="mt">بنك الأسئلة</h3><p>طلع لكم ${seen} من ${tot} سؤال. السؤال اللي يطلع ما يرجع مرة ثانية، والسجل محفوظ بهالمتصفح${remoteOn()?' وبجوال الحكم':''}.</p><div class="bank">${CATS.map(c=>{const f=freshN(c.id),left=f[0]+f[1]+f[2],g=gamesLeft(c.id);return `<div class="bk"><b>${esc(c.n)}</b><span>${left} جديد · ${gamesTxt(g)}</span><i style="--p:${Math.round(100*left/Math.max(1,c.qs.length))}%"></i></div>`}).join('')}</div><p class="none">بتلعبون على جهاز ثاني؟ انسخوا كود السجل والصقوه هناك، أو اربطوا نفس جوال الحكم وينتقل السجل بروحه.</p><div class="mbtn"><button class="big" data-act="bcopy">انسخ كود السجل</button><button class="big ghost" data-act="bpaste">الصق كود سجل</button><button class="big ghost" data-act="breset">صفّر السجل</button><button class="big ghost" data-act="m-close">إغلاق</button></div>`,true,true,'bank');
+}
+const seenCode=()=>'HQ1.'+[...SEEN].join('.');
+function copySeen(){
+ const code=seenCode(),show=()=>openModal(`<h3 class="mt">كود السجل</h3><p>انسخوه والصقوه بالجهاز الثاني من «بنك الأسئلة».</p><textarea id="bcode" readonly>${esc(code)}</textarea><div class="mbtn"><button class="big" data-act="bank">رجوع</button></div>`,true,false,'bank2');
+ try{navigator.clipboard.writeText(code).then(()=>toast('انسخ كود السجل'),show)}catch(e){show()}
+}
+function pasteModal(){openModal('<h3 class="mt">الصق كود السجل</h3><p>الكود يبدأ بـ HQ1</p><textarea id="bcode" spellcheck="false"></textarea><div class="mbtn"><button class="big" data-act="bapply">أضف للسجل</button><button class="big ghost" data-act="bank">رجوع</button></div>',true,false,'bank2')}
+function applyPaste(){
+ const v=(($('#bcode')||{}).value||'').trim();
+ if(!v.startsWith('HQ1.')){toast('الكود مو صحيح');return}
+ const n=addSeen(v.slice(4).split('.'));tx({type:'seen',list:[...SEEN]});
+ toast(n?`انضاف ${qTxt(n)} للسجل`:'ما فيه شي جديد بالكود');render();bankModal();
+}
+function resetSeen(){SEEN.clear();saveSeen();tx({type:'seenreset'});toast('تصفّر السجل، وكل الأسئلة رجعت جديدة');render();bankModal()}
+function bankSum(){const el=$('#bankSum');if(!el||!CATS.length)return;const tot=CATS.reduce((a,c)=>a+c.qs.length,0),left=CATS.reduce((a,c)=>a+c.qs.filter(x=>!SEEN.has(x.h)).length,0);el.textContent=`${left} سؤال جديد من ${tot}`}
+
 /* ---------- screen events ---------- */
 document.addEventListener('click',e=>{
  if(ROLE!=='screen')return;
@@ -1012,6 +1039,12 @@ document.addEventListener('click',e=>{
   case 'm-new':openModal('<h3 class="mt">لعبة جديدة؟</h3><p>اللعبة الحالية بتنمسح.</p><div class="mbtn"><button class="big" data-act="tosetup">إيه، جديدة</button><button class="big ghost" data-act="m-close">لا</button></div>',true,false,'new');break;
   case 'ann':closeAnn();break;
   case 'res':closeRes();break;
+  case 'bank':bankModal();break;
+  case 'bcopy':copySeen();break;
+  case 'bpaste':pasteModal();break;
+  case 'bapply':applyPaste();break;
+  case 'breset':openModal('<h3 class="mt">تصفّرون السجل؟</h3><p>كل الأسئلة بترجع تطلع من جديد، حتى اللي لعبتوها.</p><div class="mbtn"><button class="big" data-act="bresetyes">إيه، صفّر</button><button class="big ghost" data-act="bank">لا</button></div>',true,false,'bank2');break;
+  case 'bresetyes':resetSeen();break;
  }
 });
 document.addEventListener('keydown',e=>{
@@ -1031,12 +1064,14 @@ function onScreen(m){
  if(!m||typeof m!=='object')return;
  if(m.type==='s'&&m.s&&m.s.v===2){S=m.s;R.has=true;renderRemote()}
  else if(m.type==='t'&&R.has&&S.q){S.q.left=m.left;S.q.paused=m.p;rTime()}
+ else if(m.type==='seen'){if(addSeen(m.list)&&R.has)renderRemote()}
+ else if(m.type==='seenreset'){SEEN.clear();saveSeen();if(R.has)renderRemote()}
 }
 function remoteStart(){
  document.body.classList.add('rm');['#setup','#draft','#game','#end'].forEach(s=>$(s).hidden=true);$('#remote').hidden=false;
  renderRemote();
  if(R.code.length!==6){R.st='nocode';renderRemote();return}
- if(BC){const ch=new BroadcastChannel('hq-'+R.code);R.conn={open:true,send:m=>ch.postMessage({to:'h',m})};ch.onmessage=e=>{if(e.data&&e.data.to==='r')onScreen(e.data.m)};R.st='on';R.conn.send({act:'hello'});renderRemote();return}
+ if(BC){const ch=new BroadcastChannel('hq-'+R.code);R.conn={open:true,send:m=>ch.postMessage({to:'h',m})};ch.onmessage=e=>{if(e.data&&e.data.to==='r')onScreen(e.data.m)};R.st='on';R.conn.send({act:'hello',seen:[...SEEN]});renderRemote();return}
  loadJS(PEER_JS).then(()=>{
   try{R.peer=new window.Peer({debug:0})}catch(e){R.st='err';renderRemote();return}
   R.peer.on('open',rConnect);
@@ -1051,7 +1086,7 @@ function rConnect(){
  if(R.conn&&R.conn.open)return;
  try{R.conn&&R.conn.close()}catch(e){}
  const c=R.peer.connect('haqara-'+R.code,{reliable:true,serialization:'json'});R.conn=c;if(R.st!=='nohost')R.st=R.has?'re':'load';renderRemote();
- c.on('open',()=>{if(R.conn!==c)return;R.st='on';c.send({act:'hello'});renderRemote()});
+ c.on('open',()=>{if(R.conn!==c)return;R.st='on';c.send({act:'hello',seen:[...SEEN]});renderRemote()});
  c.on('data',onScreen);
  c.on('close',()=>{if(R.conn===c){R.st='off';renderRemote();rRetry()}});
  c.on('error',()=>{});
@@ -1071,15 +1106,15 @@ function rMain(){
  }
  if(sc==='draft'){
   const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n;
-  return `<div class="rc2"><h3>${done?'الفئات جاهزة':`دور <span class="pill t${dr}">${esc(nm(dr))}</span> يختار`}</h3><p class="rlog">${n} من ${tot}</p><div class="rcats">${CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n;return `<button class="${by>=0?'on t'+by:''}" data-r="pick" data-c="${c.id}"${by>=0||done?' disabled':''}>${c.n}</button>`}).join('')}</div><div class="btns"><button class="big gold" data-r="dgo"${done?'':' disabled'}>يلا نبدأ</button><button class="big ghost" data-r="drand"${done?' disabled':''}>كمّلوها عشوائي</button><button class="big ghost" data-r="dundo"${n?'':' disabled'}>رجوع خطوة</button></div></div>`;
+  return `<div class="rc2"><h3>${done?'الفئات جاهزة':`دور <span class="pill t${dr}">${esc(nm(dr))}</span> يختار`}</h3><p class="rlog">${n} من ${tot}</p><div class="rcats">${CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n;const ex=by<0&&!catOK(c.id);return `<button class="${by>=0?'on t'+by:''}" data-r="pick" data-c="${esc(c.id)}"${by>=0||done||ex?' disabled':''}>${esc(c.n)}${ex?' · خلصت':''}</button>`}).join('')}</div><div class="btns"><button class="big gold" data-r="dgo"${done?'':' disabled'}>يلا نبدأ</button><button class="big ghost" data-r="drand"${done?' disabled':''}>كمّلوها عشوائي</button><button class="big ghost" data-r="dundo"${n?'':' disabled'}>رجوع خطوة</button></div></div>`;
  }
  if(sc==='board'){
   const T=S.teams[S.turn],f=T.force&&has600();
-  return `<div class="rc2"><h3>دور <span class="pill t${S.turn}">${esc(T.name)}</span></h3>${f?'<p class="rlog">عليهم «دزّة»: سؤال 600 بس</p>':''}<div class="rboard">${S.cats.map(c=>`<div class="rcat"><b>${CAT[c].n}</b><div class="rtiles">${VAL.map((v,s)=>{const k=c+'-'+s,u=S.used[k];if(u)return `<button class="${u.w<0?'un':'u t'+u.w}" disabled>${v}</button>`;return `<button class="${f&&v!==600?'dim':''}" data-r="tile" data-k="${k}">${v}</button>`}).join('')}</div></div>`).join('')}</div></div>`;
+  return `<div class="rc2"><h3>دور <span class="pill t${S.turn}">${esc(T.name)}</span></h3>${f?'<p class="rlog">عليهم «دزّة»: سؤال 600 بس</p>':''}<div class="rboard">${S.cats.map(c=>`<div class="rcat"><b>${esc(CAT[c].n)}</b><div class="rtiles">${VAL.map((v,s)=>{const k=c+'-'+s,u=S.used[k];if(u)return `<button class="${u.w<0?'un':'u t'+u.w}" disabled>${v}</button>`;return `<button class="${f&&v!==600?'dim':''}" data-r="tile" data-k="${k}">${v}</button>`}).join('')}</div></div>`).join('')}</div></div>`;
  }
  if(sc==='q'&&S.q){
   const q=S.q,x=qOf(q.c,q.slot),sh=q.stage==='shown',ch=q.stage==='chance',ef=effs(q);
-  return `<div class="rc2 rq ${ch?'tx':'t'+q.ans}"><div class="rqh"><span>${CAT[q.c].n}</span><span class="qval disp">${q.v}</span></div><p><span class="pill">${sh?'الجواب ظاهر بالشاشة':ch?esc(chanceLab(q)):'يجاوب: '+esc(nm(q.ans))}</span></p><p class="rqt">${x[1]}</p><div class="rans"><small>الجواب (لك بس)</small><b>${x[2]}</b></div>${sh?'':`<div class="rtime"><span class="disp" id="rT">${Math.ceil(Math.max(0,q.left))}</span><button class="big ghost" data-r="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button></div>`}${ef?`<div class="effs">${ef}</div>`:''}<p class="ask">منو جاوب صح؟</p><div class="rwin">${S.teams.map((T,i)=>`<button class="big bt t${i}" data-r="win" data-w="${i}">${esc(T.name)}<small>+${gain(q,i)}</small></button>`).join('')}<button class="big ghost" data-r="win" data-w="-1">محد<small>${q.e.trap!=null?'−'+q.v+' على '+esc(nm(q.e.trap)):'بدون نقاط'}</small></button></div><div class="btns">${q.stage==='main'?`<button class="big ghost" data-r="chance">غلط، ${esc(chanceLab(q))}</button>`:''}${sh?'':'<button class="big ghost" data-r="reveal">اعرض الجواب بالشاشة</button>'}<button class="big ghost" data-r="cancelq">رجوع للوحة</button></div></div>`;
+  return `<div class="rc2 rq ${ch?'tx':'t'+q.ans}"><div class="rqh"><span>${esc(CAT[q.c].n)}</span><span class="qval disp">${q.v}</span></div><p><span class="pill">${sh?'الجواب ظاهر بالشاشة':ch?esc(chanceLab(q)):'يجاوب: '+esc(nm(q.ans))}</span></p><p class="rqt">${esc(x[1])}</p><div class="rans"><small>الجواب (لك بس)</small><b>${esc(x[2])}</b></div>${sh?'':`<div class="rtime"><span class="disp" id="rT">${Math.ceil(Math.max(0,q.left))}</span><button class="big ghost" data-r="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button></div>`}${ef?`<div class="effs">${ef}</div>`:''}<p class="ask">منو جاوب صح؟</p><div class="rwin">${S.teams.map((T,i)=>`<button class="big bt t${i}" data-r="win" data-w="${i}">${esc(T.name)}<small>+${gain(q,i)}</small></button>`).join('')}<button class="big ghost" data-r="win" data-w="-1">محد<small>${q.e.trap!=null?'−'+q.v+' على '+esc(nm(q.e.trap)):'بدون نقاط'}</small></button></div><div class="btns">${q.stage==='main'?`<button class="big ghost" data-r="chance">غلط، ${esc(chanceLab(q))}</button>`:''}${sh?'':'<button class="big ghost" data-r="reveal">اعرض الجواب بالشاشة</button>'}<button class="big ghost" data-r="cancelq">رجوع للوحة</button></div></div>`;
  }
  if(sc==='end'){
   const E=endInfo();
@@ -1145,6 +1180,7 @@ document.addEventListener('click',e=>{
 renderLists();
 function boot(d){
  if(ROLE==='remote'){remoteStart();return}
+ if(!CATS.length){fillSetup();render();return}
  let s=null;
  if(d&&d.v===2&&d.screen&&d.screen!=='setup')s=d;
  if(!s){try{const raw=localStorage.getItem(KEY),ls=raw&&JSON.parse(raw);if(ls&&ls.v===2&&ls.screen&&ls.screen!=='setup')saved=ls}catch(e){}}
@@ -1154,8 +1190,9 @@ function boot(d){
  let hon=false;try{hon=localStorage.getItem(HOSTK)==='1'}catch(e){}
  if(hon)hostStart();
 }
+function start(d){loadBank().then(()=>{loadSeen();boot(d)}).catch(()=>{loadSeen();boot({});const e=$('#bankErr');if(e)e.hidden=false;toast('ما قدرنا نحمّل ملف الأسئلة')})}
 if(ROLE==='screen')window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
 </body>
