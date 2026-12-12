@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حقارة</title>
-<meta name="claude:search" content="حقارة لعبة أسئلة جماعية من 2 إلى 6 فرق على شاشة وحدة: 24 فئة وأسئلة بقيم 200 و400 و600، مع مؤقت ونقاط وحكم يقدر يتحكم من جواله ويشوف الجواب لحاله. كل فريق عنده حقارات يخرّب فيها على غيره مثل سرقة السؤال والضريبة والتجميد، وحماية مثل الحصانة وتثبيت النقاط، وفزعات مثل الاتصال بصديق. الشكل مسرح وردي داكن مع شخصية صفرا مشاكسة بقرون. تشبه سين جيم وجيوباردي ومسابقات الديوانية.">
+<meta name="claude:search" content="حقارة لعبة أسئلة جماعية من 2 إلى 6 فرق على شاشة وحدة: 28 فئة وأكثر من 1300 سؤال بقيم 200 و400 و600 ما تتكرر وتصعب من لعبة للعبة، مع مؤقت ونقاط وحكم يقدر يتحكم من جواله ويشوف الجواب لحاله. كل فريق عنده حقارات يخرّب فيها على غيره مثل سرقة السؤال والضريبة والتجميد، وحماية مثل الحصانة وتثبيت النقاط، وفزعات مثل الاتصال بصديق. الشكل مسرح وردي داكن مع شخصية صفرا مشاكسة بقرون. تشبه سين جيم وجيوباردي ومسابقات الديوانية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&display=swap">
@@ -604,13 +604,19 @@ const freshN=c=>{const C=CAT[c];return C?[200,400,600].map(v=>C.qs.filter(x=>x[0
 const gamesLeft=c=>Math.min(...freshN(c).map(n=>Math.floor(n/2)));
 const catOK=c=>gamesLeft(c)>=1;
 const okCats=()=>CATS.filter(c=>catOK(c.id)).map(c=>c.id);
+const catTxt=n=>n===1?'فئة وحدة':n===2?'فئتين':n<=10?`${n} فئات`:`${n} فئة`;
 const qTxt=n=>n===1?'سؤال واحد':n===2?'سؤالين':n<=10?`${n} أسئلة`:`${n} سؤال`;
 const gamesTxt=g=>g<=0?'خلصت أسئلتها':g===1?'تكفي لعبة وحدة':g===2?'تكفي لعبتين':`تكفي ${g} ألعاب`;
+/* each category is ordered easy to hard, so every new game climbs one level */
+const lvlMax=c=>{const C=CAT[c];return C?Math.max(1,Math.min(...[200,400,600].map(v=>Math.floor(C.qs.filter(x=>x[0]===v).length/2)))):1};
+const lvlOf=c=>Math.min(lvlMax(c),Math.max(1,lvlMax(c)-gamesLeft(c)+1));
+const lvlTxt=c=>gamesLeft(c)<1?'خلصت أسئلتها':`المستوى ${lvlOf(c)} من ${lvlMax(c)}`;
+const perMax=n=>Math.min(6,Math.max(2,Math.floor((CATS.length||24)/Math.max(2,n))));
 function buildBoard(){
  S.board={};
  S.cats.forEach(c=>{
   const qs=CAT[c].qs,slots=[];
-  [200,400,600].forEach(v=>{const idx=qs.map((x,i)=>x[0]===v?i:-1).filter(i=>i>=0);slots.push(...shuffle(idx.filter(i=>!SEEN.has(qs[i].h))).concat(shuffle(idx.filter(i=>SEEN.has(qs[i].h)))).slice(0,2))});
+  [200,400,600].forEach(v=>{const idx=qs.map((x,i)=>x[0]===v?i:-1).filter(i=>i>=0);slots.push(...idx.filter(i=>!SEEN.has(qs[i].h)).concat(idx.filter(i=>SEEN.has(qs[i].h))).slice(0,2))});
   S.board[c]=slots;
  });
 }
@@ -732,7 +738,7 @@ function resolve(w){
 function readForm(){const n=+$('#nt').value;return {n,per:+$('#per').value,time:+$('#tm').value,chance:+$('#tc').value,names:Array.from({length:n},(_,i)=>{const el=$('#nm'+i);return el?el.value:''})}}
 function newGame(cfg,quick){
  if(!CATS.length){toast('لحظة، نحمّل الأسئلة…');return}
- const n=Math.min(6,Math.max(2,Math.round(+cfg.n)||2)),mx=Math.min(6,Math.floor(24/n));
+ const n=Math.min(6,Math.max(2,Math.round(+cfg.n)||2)),mx=perMax(n);
  S=fresh();hist=[];saved=null;
  S.n=n;S.per=Math.min(mx,Math.max(2,Math.round(+cfg.per)||3));
  S.time=[30,45,60,90].includes(+cfg.time)?+cfg.time:60;S.chance=[15,20,30].includes(+cfg.chance)?+cfg.chance:20;
@@ -826,10 +832,10 @@ function drawTime(){
  r.classList.toggle('low',L<=5&&!q.paused);r.classList.toggle('pz',q.paused);
 }
 function renderDraft(){
- const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n,avail=okCats().filter(id=>!S.cats.includes(id)).length,short=!done&&avail<tot-n;
+ const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n,okN=okCats().length,avail=okCats().filter(id=>!S.cats.includes(id)).length,short=!done&&avail<tot-n;
  $('#dTitle').innerHTML=done?'الفئات جاهزة':`دور <span class="pill t${dr}">${esc(nm(dr))}</span> يختار فئة`;
- $('#dSub').textContent=done?'اضغطوا «يلا نبدأ» وتتوزع الحقارات':short?(avail?`ما يكفي: باقي ${avail} فئات فيها أسئلة جديدة وتحتاجون ${tot-n}. قللوا الفئات من الإعدادات، أو صفّروا السجل من «بنك الأسئلة».`:'كل الفئات خلصت أسئلتها الجديدة. تقدرون تصفّرون السجل من «بنك الأسئلة».'):`الاختيار ${Math.floor(n/S.n)+1} من ${S.per} لكل فريق · ${n} من ${tot}`;
- $('#catGrid').innerHTML=CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n,g=gamesLeft(c.id),ex=by<0&&g<1;return `<button class="cc${by>=0?' on t'+by:''}" data-act="pick" data-c="${esc(c.id)}"${by>=0||done||ex?' disabled':''}><b class="disp">${esc(c.n)}</b><span>${esc(c.s)}</span><em>${by>=0?esc(nm(by)):gamesTxt(g)}</em></button>`}).join('');
+ $('#dSub').textContent=done?'اضغطوا «يلا نبدأ» وتتوزع الحقارات':short?(okN?`ما يكفي: فيه ${catTxt(okN)} بس فيها أسئلة جديدة، وتحتاجون ${tot}. قللوا الفرق أو الفئات من الإعدادات، أو صفّروا السجل من «بنك الأسئلة».`:'كل الفئات خلصت أسئلتها الجديدة. تقدرون تصفّرون السجل من «بنك الأسئلة».'):`الاختيار ${Math.floor(n/S.n)+1} من ${S.per} لكل فريق · ${n} من ${tot}`;
+ $('#catGrid').innerHTML=CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n,g=gamesLeft(c.id),ex=by<0&&g<1;return `<button class="cc${by>=0?' on t'+by:''}" data-act="pick" data-c="${esc(c.id)}"${by>=0||done||ex?' disabled':''}><b class="disp">${esc(c.n)}</b><span>${esc(c.s)}</span><em>${by>=0?esc(nm(by)):lvlTxt(c.id)}</em></button>`}).join('');
  $('#dGo').disabled=!done;$('#dUndo').disabled=!n;$('#dRand').disabled=done;
 }
 function rankOf(){return S.teams.map((_,i)=>i).sort((a,b)=>S.teams[b].score-S.teams[a].score)}
@@ -892,7 +898,7 @@ function scoreModal(){
 function setupNames(){
  const n=+$('#nt').value,box=$('#names'),old=[...box.querySelectorAll('input')].map(i=>i.value);
  box.innerHTML=Array.from({length:n},(_,i)=>`<label for="nm${i}" class="t${i}"><span class="pill">فريق ${i+1}</span><input id="nm${i}" maxlength="20" value="${esc(old[i]??TEAM_DEF[i])}"></label>`).join('');
- const sel=$('#per'),cur=+sel.value||S.per||3,mx=Math.min(6,Math.floor(24/n));
+ const sel=$('#per'),cur=+sel.value||S.per||3,mx=perMax(n);
  sel.innerHTML=Array.from({length:mx-1},(_,i)=>i+2).map(v=>`<option value="${v}"${v===Math.min(cur,mx)?' selected':''}>${v} لكل فريق · ${v*n} بالمجموع</option>`).join('');
 }
 function fillSetup(){
@@ -985,7 +991,7 @@ function codeModal(){
 
 function bankModal(){
  const tot=CATS.reduce((a,c)=>a+c.qs.length,0),seen=CATS.reduce((a,c)=>a+c.qs.filter(x=>SEEN.has(x.h)).length,0);
- openModal(`<h3 class="mt">بنك الأسئلة</h3><p>طلع لكم ${seen} من ${tot} سؤال. السؤال اللي يطلع ما يرجع مرة ثانية، والسجل محفوظ بهالمتصفح${remoteOn()?' وبجوال الحكم':''}.</p><div class="bank">${CATS.map(c=>{const f=freshN(c.id),left=f[0]+f[1]+f[2],g=gamesLeft(c.id);return `<div class="bk"><b>${esc(c.n)}</b><span>${left} جديد · ${gamesTxt(g)}</span><i style="--p:${Math.round(100*left/Math.max(1,c.qs.length))}%"></i></div>`}).join('')}</div><p class="none">بتلعبون على جهاز ثاني؟ انسخوا كود السجل والصقوه هناك، أو اربطوا نفس جوال الحكم وينتقل السجل بروحه.</p><div class="mbtn"><button class="big" data-act="bcopy">انسخ كود السجل</button><button class="big ghost" data-act="bpaste">الصق كود سجل</button><button class="big ghost" data-act="breset">صفّر السجل</button><button class="big ghost" data-act="m-close">إغلاق</button></div>`,true,true,'bank');
+ openModal(`<h3 class="mt">بنك الأسئلة</h3><p>طلع لكم ${seen} من ${tot} سؤال. السؤال اللي يطلع ما يرجع مرة ثانية. كل فئة تبدأ بالأسهل، وكل لعبة تلعبونها فيها ترفعها مستوى. والسجل محفوظ بهالمتصفح${remoteOn()?' وبجوال الحكم':''}.</p><div class="bank">${CATS.map(c=>{const f=freshN(c.id),left=f[0]+f[1]+f[2],g=gamesLeft(c.id);return `<div class="bk"><b>${esc(c.n)}</b><span>${g<1?'خلصت أسئلتها':`المستوى ${lvlOf(c.id)} من ${lvlMax(c.id)} · ${gamesTxt(g)}`}</span><i style="--p:${Math.round(100*left/Math.max(1,c.qs.length))}%"></i></div>`}).join('')}</div><p class="none">بتلعبون على جهاز ثاني؟ انسخوا كود السجل والصقوه هناك، أو اربطوا نفس جوال الحكم وينتقل السجل بروحه.</p><div class="mbtn"><button class="big" data-act="bcopy">انسخ كود السجل</button><button class="big ghost" data-act="bpaste">الصق كود سجل</button><button class="big ghost" data-act="breset">صفّر السجل</button><button class="big ghost" data-act="m-close">إغلاق</button></div>`,true,true,'bank');
 }
 const seenCode=()=>'HQ1.'+[...SEEN].join('.');
 function copySeen(){
@@ -1098,7 +1104,7 @@ function rTime(){
 }
 function rForm(){const n=+($('#rn')||{}).value||2;return {n,per:+($('#rper')||{}).value||3,time:+($('#rtm')||{}).value||60,chance:+($('#rtc')||{}).value||20,names:Array.from({length:n},(_,i)=>(($('#rnm'+i)||{}).value||''))}}
 function rNamesHTML(n){return Array.from({length:n},(_,i)=>`<label class="fl t${i}" for="rnm${i}"><span class="pill">فريق ${i+1}</span><input id="rnm${i}" data-keep maxlength="20" value="${esc(TEAM_DEF[i])}"></label>`).join('')}
-function rPerHTML(n){const mx=Math.min(6,Math.floor(24/n));return Array.from({length:mx-1},(_,i)=>i+2).map(v=>`<option value="${v}"${v===Math.min(3,mx)?' selected':''}>${v} لكل فريق · ${v*n} بالمجموع</option>`).join('')}
+function rPerHTML(n){const mx=perMax(n);return Array.from({length:mx-1},(_,i)=>i+2).map(v=>`<option value="${v}"${v===Math.min(3,mx)?' selected':''}>${v} لكل فريق · ${v*n} بالمجموع</option>`).join('')}
 function rMain(){
  const sc=S.screen;
  if(sc==='setup'){
