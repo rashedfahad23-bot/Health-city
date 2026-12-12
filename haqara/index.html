@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حقارة</title>
-<meta name="claude:search" content="حقارة لعبة أسئلة جماعية من 2 إلى 6 فرق على شاشة وحدة: 28 فئة وأكثر من 1300 سؤال بقيم 200 و400 و600 ما تتكرر وتصعب من لعبة للعبة، مع مؤقت ونقاط وحكم يقدر يتحكم من جواله ويشوف الجواب لحاله. كل فريق عنده حقارات يخرّب فيها على غيره مثل سرقة السؤال والضريبة والتجميد، وحماية مثل الحصانة وتثبيت النقاط، وفزعات مثل الاتصال بصديق. الشكل مسرح وردي داكن مع شخصية صفرا مشاكسة بقرون. تشبه سين جيم وجيوباردي ومسابقات الديوانية.">
+<meta name="claude:search" content="حقارة لعبة أسئلة جماعية من 2 إلى 6 فرق على شاشة وحدة: 28 فئة وأكثر من 1300 سؤال بقيم 200 و400 و600 ما تتكرر وتصعب من لعبة للعبة، مع مؤقت ونقاط وحكم يقدر يتحكم من جواله ويشوف الجواب لحاله. قبل الفئات كل فريق يختار 3 حقارات من 12 يخرّب فيها على غيره مثل سرقة السؤال والضريبة والتجميد أو يحمي فيها نفسه مثل الحصانة وتثبيت النقاط، و3 فزعات من 6 مثل الاتصال بصديق وتبديل السؤال وأول حرف. الشكل مسرح وردي داكن مع شخصية صفرا مشاكسة بقرون. تشبه سين جيم وجيوباردي ومسابقات الديوانية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&display=swap">
@@ -65,6 +65,9 @@ input,select{color-scheme:light;width:100%;background:#fff;color:var(--ink);bord
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3.2l1.8 4.6-2.4 1.6a11 11 0 0 0 6.2 6.2l1.6-2.4L21 14.8V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z"/></symbol>
 <symbol id="i-two" viewBox="0 0 24 24"><path d="M3 4.5h11v8H8.5L5.5 15v-2.5H3z"/><path d="M17 8.5h4v8h-2.5V19l-3-2.5H10V15"/></symbol>
 <symbol id="i-dbl" viewBox="0 0 24 24"><path d="M3.5 8l6 8M9.5 8l-6 8"/><path d="M13.5 10a3.25 3.25 0 0 1 6.5 0c0 2.6-6.5 4.2-6.5 6.5H20"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.5h14.5L15 5"/><path d="M20 15.5H5.5L9 19"/></symbol>
+<symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-gate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
 <symbol id="i-remote" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -163,7 +166,7 @@ body.rm .top{display:none}
 <label for="tc">وقت الفرصة<select id="tc"><option value="15">15 ثانية</option><option value="20" selected>20 ثانية</option><option value="30">30 ثانية</option></select></label>
 </div>
 <div class="btns">
-<button type="submit" class="big gold">اختاروا الفئات</button>
+<button type="submit" class="big gold">اختاروا الحقارات</button>
 <button type="button" class="big" data-act="quick">بدء سريع بفئات عشوائية</button>
 </div>
 <button type="button" class="big ghost" id="resume" data-act="resume" hidden>كمّلوا اللعبة اللي فاتت</button>
@@ -179,8 +182,8 @@ body.rm .top{display:none}
 <li><b>شاشة وحدة وحكم</b>الحكم يقرا الأسئلة ويدير الوقت، من الشاشة نفسها أو من جواله ويشوف الجواب لحاله.</li>
 <li><b>من 2 إلى 6 فرق</b>كل فريق يختار فئاته، والعدد تحددونه. كل فئة فيها سؤالين من 200 و400 و600.</li>
 <li><b>كل فريق بدوره</b>يختار سؤال ويجاوب قبل لا يخلص الوقت. إذا غلط، الفرصة تروح للباقين.</li>
-<li><b>الحقارات</b>كل فريق يبدأ بـ 3 حقارات متنوعة، يلعبها على غيره أو يحمي فيها نفسه.</li>
-<li><b>الفزعات</b>اتصال بصديق، وجوابين، ودبل. كل فزعة مرة وحدة.</li>
+<li><b>الحقارات</b>قبل الفئات، كل فريق يختار 3 حقارات مختلفة من 12، يلعبها على غيره أو يحمي فيها نفسه.</li>
+<li><b>الفزعات</b>فيه 6 فزعات، وكل فريق يختار منها 3. كل فزعة تنلعب مرة وحدة وقت سؤالكم.</li>
 <li><b>سؤال 600 صح = حقارة جديدة</b>وبالنهاية الفايز صاحب أعلى نقاط، واللي لعب حقارات أكثر ياخذ لقب «أحقر فريق».</li>
 </ol>
 <h3>الحقارات</h3>
@@ -189,6 +192,43 @@ body.rm .top{display:none}
 <div class="rl" id="adList"></div>
 </div></div>
 </section>
+
+<style>
+.ld{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,5vw);display:grid;gap:14px}
+#lTitle{font-size:clamp(30px,4.6vw,46px)}
+#lSub{color:var(--soft)}
+.lhd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:6px}
+.lhd h3{font-size:26px}
+.lhd span{font-weight:800;color:var(--soft)}
+.lhd span.ok{color:#3ddc97}
+.lgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.lc{display:flex;gap:10px;align-items:flex-start;text-align:start;background:var(--bg2);border-radius:14px;padding:10px 12px;border:3px solid transparent;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.lc .ic{color:var(--pink)}.lc.ad2 .ic{color:#ffcf1f}
+.lc b{display:block;line-height:1.25}
+.lc small{display:block;font-size:14px;line-height:1.4;color:rgba(255,255,255,.75)}
+.lc i{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);border-radius:999px;padding:0 8px}
+.lc.on{border-color:var(--tc);background:var(--bg3);box-shadow:none}
+.lc .okm{margin-inline-start:auto}.lc .okm .ic{color:var(--tc)}
+.lc.full{opacity:.45}
+.lready{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:6px}
+.lr{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;display:grid;gap:6px;justify-items:start;border-inline-start:6px solid var(--tc)}
+.lr.cur{background:var(--bg3)}
+</style>
+<section id="load" hidden><div class="ld" id="ldBox">
+<h2 id="lTitle"></h2>
+<p id="lSub"></p>
+<div class="lhd"><h3>الحقارات</h3><span id="lhN"></span></div>
+<div class="lgrid" id="lHaq"></div>
+<div class="lhd"><h3>الفزعات</h3><span id="laN"></span></div>
+<div class="lgrid" id="lAid"></div>
+<div class="btns">
+<button class="big gold" id="lNext" data-act="lnext" disabled></button>
+<button class="big ghost" data-act="lrand">كمّلوا اختياركم عشوائي</button>
+<button class="big ghost" data-act="lall">كمّلوا الباقي عشوائي</button>
+<button class="big ghost" id="lPrev" data-act="lprev" hidden>الفريق اللي قبل</button>
+</div>
+<div class="lready" id="lReady"></div>
+</div></section>
 
 <style>
 .dr{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,5vw);display:grid;gap:14px}
@@ -231,6 +271,9 @@ body.rm .top{display:none}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--ink);border-radius:999px;padding:2px 10px 2px 8px;font-size:13px;font-weight:700}
 .chip .ic{width:16px;height:16px;color:var(--pink)}
 .chip.ac{background:rgba(255,255,255,.14)}
+.chip.ac .ic{color:#ffcf1f}
+.hint2{justify-self:center;display:flex;align-items:center;gap:8px;background:#ffcf1f;color:var(--ink);border-radius:999px;padding:4px 18px;font-weight:800;font-size:clamp(18px,2.2vw,26px)}
+.hint2 .ic{width:24px;height:24px}
 .board{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .cat{background:var(--bg2);border-radius:16px;padding:8px;display:grid;gap:6px;align-content:start}
 .cat h3{font-size:clamp(18px,1.8vw,24px);text-align:center;min-height:2.3em;display:grid;place-items:center;padding:4px}
@@ -333,6 +376,14 @@ body.rm .top{display:none}
 .rchip.ra{background:rgba(255,255,255,.14)}.rchip.ra .ic{color:#ffcf1f}
 .rchip.off{opacity:.4}
 .rfoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rph{font-weight:800;display:flex;justify-content:space-between;gap:8px}.rph span{color:var(--soft)}
+.rpick{display:grid;gap:6px}
+.rpick button{display:flex;gap:8px;align-items:flex-start;text-align:start;background:var(--ink);border-radius:12px;padding:8px 10px;border:3px solid transparent}
+.rpick button .ic{width:22px;height:22px;color:var(--pink)}
+.rpick.ra2 button{background:rgba(255,255,255,.12)}.rpick.ra2 button .ic{color:#ffcf1f}
+.rpick b{display:block}.rpick small{display:block;font-size:13px;line-height:1.35;color:rgba(255,255,255,.75)}
+.rpick button.on{border-color:var(--tc);background:var(--bg3)}
+.rpick button.full{opacity:.45}
 </style>
 <section id="remote" hidden>
 <div class="rhead"><span class="disp"><svg viewBox="0 0 200 220" aria-hidden="true"><use href="#imp"/></svg>ريموت الحكم</span><span class="rstat" id="rStat">نتصل…</span></div>
@@ -443,12 +494,15 @@ const WHEN={q:'وقت سؤال غيركم',b:'بين الأسئلة',self:'أي 
 const AIDS={
  call:{n:'اتصال بصديق',i:'phone',d:'30 ثانية زيادة تتصلون فيها على واحد برا اللعبة'},
  two:{n:'جوابين',i:'two',d:'يحق لكم تعطون جوابين بدال جواب واحد'},
- dbl:{n:'دبل',i:'dbl',d:'إذا جاوبتوا صح تاخذون ضعف النقاط'}
+ dbl:{n:'دبل',i:'dbl',d:'إذا جاوبتوا صح تاخذون ضعف النقاط'},
+ swap:{n:'بدّل السؤال',i:'swap',d:'يتغير السؤال لسؤال ثاني من نفس الفئة والقيمة، ويرجع لكم الوقت',m:1},
+ hint:{n:'أول حرف',i:'hint',d:'يطلع على الشاشة أول حرف من الجواب وكم كلمة فيه'},
+ shut:{n:'سكّر الفرصة',i:'gate',d:'إذا ما جاوبتوا صح، ما تروح الفرصة لأي فريق',m:1}
 };
 const TEAM_DEF=['الفريق الأزرق','الفريق الأصفر','الفريق السماوي','الفريق البرتقالي','الفريق الأخضر','الفريق البنفسجي'];
 const ico=i=>`<svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg>`;
-const mkTeam=name=>({name,score:0,hand:[],aids:{call:1,two:1,dbl:1},played:0,skip:false,shield:false,force:false});
-const fresh=()=>({v:2,screen:'setup',n:2,per:3,time:60,chance:20,seq:0,turn:0,cats:[],board:{},used:{},q:null,pend:null,res:null,log:null,deck:[],teams:TEAM_DEF.slice(0,2).map(mkTeam)});
+const mkTeam=name=>({name,score:0,hand:[],aids:{},ph:[],pa:[],played:0,skip:false,shield:false,force:false});
+const fresh=()=>({v:2,screen:'setup',n:2,per:3,time:60,chance:20,lt:0,quick:false,seq:0,turn:0,cats:[],board:{},used:{},q:null,pend:null,res:null,log:null,deck:[],teams:TEAM_DEF.slice(0,2).map(mkTeam)});
 
 let S=fresh(),hist=[],saved=null,sheetT=-1,iv=0,last=0,lastTx=0,annT=0,resT=0,mKind=null,mClosable=true,lastScr='',sound=true;
 try{sound=localStorage.getItem(SKEY)!=='0'}catch(e){}
@@ -578,14 +632,53 @@ function canAid(t,a){
  if(S.pend)return 'فيه حقارة تنتظر رد';
  if(S.screen!=='q'||!q||q.stage==='shown')return 'الفزعة تنلعب وقت سؤالكم';
  if(q.stage==='main'?q.ans!==t:q.ans===t)return 'الفزعة تنلعب وقت سؤالكم';
+ if(!(a in T.aids))return 'ما عندكم هالفزعة';
  if(T.aids[a]<1)return 'خلصت هالفزعة';
  if((q.e[a]||[]).includes(t))return 'استخدمتوها بهالسؤال';
+ if(AIDS[a].m&&q.stage!=='main')return 'هالفزعة تنلعب قبل ما تروح الفرصة';
+ if(a==='swap'&&swapIdx(q)<0)return 'ما فيه سؤال بديل بهالفئة';
+ if(a==='shut'&&shut(q))return 'الفرصة مسكّرة من قبل';
  return '';
 }
 function draw(T){
  if(!S.deck.length)S.deck=shuffle(Object.keys(HAQ).flatMap(k=>[k,k]));
  let i=S.deck.findIndex(k=>!T.hand.some(c=>c.t===k));if(i<0)i=0;
  return {id:++S.seq,t:S.deck.splice(i,1)[0]};
+}
+/* each team picks 3 cards and 3 aids before the categories */
+const PICKN=3;
+function rndPick(keys,have,n){const out=(have||[]).filter(k=>keys.includes(k)).slice(0,n),rest=shuffle(keys.filter(k=>!out.includes(k)));while(out.length<n&&rest.length)out.push(rest.pop());return out}
+const lReady=T=>!!T&&(T.ph||[]).length===PICKN&&(T.pa||[]).length===PICKN;
+const shut=q=>!!(q&&q.e&&(q.e.shut||[]).length);
+const wrongLab=q=>shut(q)?'غلط، اكشف الجواب':'غلط، '+chanceLab(q);
+function swapIdx(q){const C=CAT[q.c];if(!C)return -1;const b=S.board[q.c]||[];for(let i=0;i<C.qs.length;i++){const x=C.qs[i];if(x[0]===q.v&&!b.includes(i)&&!SEEN.has(x.h))return i}return -1}
+function hintOf(a){
+ const m=String(a).replace(/\([^)]*\)/g,' ').replace(/[«»"]/g,'').trim(),w=m.split(/\s+/).filter(Boolean),f=w[0]||'';
+ if(/^[0-9]/.test(f)){const d=(f.match(/^[0-9]+/)||[''])[0].length;return `الجواب يبدأ بالرقم ${f[0]}${d>1?' · '+(d===2?'خانتين':d+' خانات'):''}`}
+ const al=f.length>3&&f.startsWith('ال'),c=(al?f[2]:f[0])||'';
+ return `أول حرف: ${c}${al?' بعد «ال»':''} · ${w.length<2?'كلمة وحدة':w.length===2?'كلمتين':w.length<=10?w.length+' كلمات':w.length+' كلمة'}`;
+}
+function lToggle(kind,k){
+ if(S.screen!=='load')return;const T=S.teams[S.lt];if(!T)return;
+ const src=kind==='h'?HAQ:AIDS;if(!src[k])return;
+ const key=kind==='h'?'ph':'pa',arr=(T[key]=T[key]||[]),i=arr.indexOf(k);
+ if(i<0&&arr.length>=PICKN){toast(kind==='h'?'3 حقارات بس. شيلوا وحدة أول':'3 فزعات بس. شيلوا وحدة أول');return}
+ snap();if(i>=0)arr.splice(i,1);else arr.push(k);render();snd('pick');
+}
+function lFill(T){T.ph=rndPick(Object.keys(HAQ),T.ph,PICKN);T.pa=rndPick(Object.keys(AIDS),T.pa,PICKN)}
+function lRand(){if(S.screen!=='load'||!S.teams[S.lt])return;snap();lFill(S.teams[S.lt]);render();snd('pick')}
+function lAll(){if(S.screen!=='load')return;snap();S.teams.forEach(T=>{if(!lReady(T))lFill(T)});lDone()}
+function lPrev(){if(S.screen!=='load'||!(S.lt>0))return;snap();S.lt--;render()}
+function lNext(){
+ if(S.screen!=='load')return;const T=S.teams[S.lt];
+ if(!lReady(T)){toast('اختاروا 3 حقارات و3 فزعات');return}
+ snap();if(S.lt<nT()-1){S.lt++;render();snd('pick');return}
+ lDone();
+}
+function lDone(){
+ S.lt=0;S.screen='draft';
+ if(S.quick){S.quick=false;const pool=okCats();if(pool.length>=S.n*S.per){S.cats=shuffle(pool).slice(0,S.n*S.per);startGame();return}render();toast('ما فيه فئات كافية فيها أسئلة جديدة. اختاروا فئات أقل، أو شوفوا «بنك الأسئلة»');return}
+ render();snd('pick');
 }
 function nextTurn(from){
  const n=nT(),sk=[];let j=from;
@@ -642,6 +735,12 @@ function doAct(m){
   case 'dundo':draftUndo();break;
   case 'drand':draftRand();break;
   case 'dgo':startGame();break;
+  case 'lh':lToggle('h',String(m.k||''));break;
+  case 'la':lToggle('a',String(m.k||''));break;
+  case 'lrand':lRand();break;
+  case 'lall':lAll();break;
+  case 'lnext':lNext();break;
+  case 'lprev':lPrev();break;
   case 'setup':newGame(m.cfg||{},!!m.quick);break;
   case 'undo':undo();break;
   case 'scores':setScores(m.vals);break;
@@ -690,7 +789,7 @@ function apply(t,k,g){
  else if(k==='tax'){G.score-=200;m=`انخصم 200 من ${nm(g)}`}
  else if(k==='freeze'){if(S.turn===g&&S.screen==='board'){const [j]=nextTurn(g);S.turn=j;m=`${nm(g)} خسروا دورهم، والدور الحين لـ ${nm(j)}`}else{G.skip=true;m=`${nm(g)} بيخسرون دورهم الجاي`}}
  else if(k==='push'){G.force=true;m=`${nm(g)} لازم ياخذون سؤال 600 بدورهم الجاي`}
- else if(k==='snatch'){const ks=Object.keys(AIDS).filter(a=>G.aids[a]>0),a=ks[Math.random()*ks.length|0];G.aids[a]--;S.teams[t].aids[a]++;m=`${nm(t)} لهفوا «${AIDS[a].n}» من ${nm(g)}`}
+ else if(k==='snatch'){const ks=Object.keys(AIDS).filter(a=>G.aids[a]>0),a=ks[Math.random()*ks.length|0];G.aids[a]--;S.teams[t].aids[a]=(S.teams[t].aids[a]||0)+1;m=`${nm(t)} لهفوا «${AIDS[a].n}» من ${nm(g)}`}
  else if(k==='shield'){S.teams[t].shield=true;m=`ما تنلعب على ${nm(t)} أي حقارة لين يخلص دورهم الجاي`}
  logEv(g!=null?`${nm(t)} لعبوا «${H.n}» على ${nm(g)}`:`${nm(t)} لعبوا «${H.n}»`);
  render();
@@ -700,6 +799,7 @@ function useAid(t,a){
  if(!AIDS[a])return;const why=canAid(t,a);if(why){toast(why);return}
  snap();const q=S.q;S.teams[t].aids[a]--;(q.e[a]=q.e[a]||[]).push(t);
  if(a==='call'){q.left+=30;q.tot=Math.max(q.tot,q.left)}
+ else if(a==='swap'){const i=swapIdx(q);if(i>=0){S.board[q.c][q.slot]=i;const h=CAT[q.c].qs[i].h;if(addSeen([h]))tx({type:'seen',list:[h]});const base=Math.ceil(S.time/Math.pow(2,q.e.half||0));q.left=q.tot=Math.max(q.left,base)}}
  logEv(`${nm(t)} استخدموا «${AIDS[a].n}»`);closeSheet();render();snd('ok');toast(`${nm(t)} استخدموا «${AIDS[a].n}»`);
 }
 function openQ(k){
@@ -711,14 +811,14 @@ function openQ(k){
  S.q={k,c,slot:s,v:VAL[s],ans:S.turn,team:S.turn,stage:'main',left:S.time,tot:S.time,paused:false,e:{}};
  S.screen='q';const qx=qOf(c,s);if(addSeen([qx.h]))tx({type:'seen',list:[qx.h]});logEv(`${T.name} اختاروا ${CAT[c].n} ${VAL[s]}`);render();snd('pick');
 }
-function toChance(){const q=S.q;if(!q||q.stage!=='main'||S.pend)return;snap();q.stage='chance';q.left=q.tot=S.chance;q.paused=false;logEv(chanceLab(q));render();snd('wrong')}
+function toChance(){const q=S.q;if(!q||q.stage!=='main'||S.pend)return;snap();if(shut(q)){q.stage='shown';logEv('غلط، والفرصة مسكّرة');render();snd('wrong');return}q.stage='chance';q.left=q.tot=S.chance;q.paused=false;logEv(chanceLab(q));render();snd('wrong')}
 function reveal(){const q=S.q;if(!q||q.stage==='shown')return;snap();q.stage='shown';render()}
 function cancelQ(){if(!S.q)return;snap();S.q=null;S.pend=null;S.screen='board';render()}
 function togglePause(){const q=S.q;if(!q||q.stage==='shown')return;q.paused=!q.paused;render()}
 function stageEnd(){
  const q=S.q;snd('buzz');
- if(q.stage==='main'){q.stage='chance';q.left=q.tot=S.chance;toast(`خلص الوقت! ${chanceLab(q)}`)}
- else{q.stage='shown';toast('خلص الوقت')}
+ if(q.stage==='main'&&!shut(q)){q.stage='chance';q.left=q.tot=S.chance;toast(`خلص الوقت! ${chanceLab(q)}`)}
+ else{const m=q.stage==='main'?'خلص الوقت، والفرصة مسكّرة':'خلص الوقت';q.stage='shown';toast(m)}
  render();
 }
 function resolve(w){
@@ -745,22 +845,17 @@ function newGame(cfg,quick){
  S.n=n;S.per=Math.min(mx,Math.max(2,Math.round(+cfg.per)||3));
  S.time=[30,45,60,90].includes(+cfg.time)?+cfg.time:60;S.chance=[15,20,30].includes(+cfg.chance)?+cfg.chance:20;
  S.teams=Array.from({length:n},(_,i)=>mkTeam((String((cfg.names||[])[i]||'').trim().slice(0,20))||TEAM_DEF[i]));
- if(quick){
-  const pool=okCats();
-  if(pool.length>=n*S.per){S.cats=shuffle(pool).slice(0,n*S.per);startGame();return}
-  S.screen='draft';render();toast(`ما فيه فئات كافية فيها أسئلة جديدة. اختاروا فئات أقل، أو شوفوا «بنك الأسئلة»`);return;
- }
- S.screen='draft';render();
+ S.screen='load';S.lt=0;S.quick=!!quick;render();
 }
 function startGame(){
  if(S.screen!=='draft'&&S.screen!=='setup')return;
  if(S.cats.length<S.n*S.per)return;
  snap();S.deck=shuffle(Object.keys(HAQ).flatMap(k=>[k,k]));
- S.teams.forEach(T=>{T.hand=[];for(let i=0;i<3;i++)T.hand.push(draw(T));T.aids={call:1,two:1,dbl:1};T.score=0;T.played=0;T.skip=T.shield=T.force=false});
+ S.teams.forEach(T=>{lFill(T);T.hand=T.ph.map(k=>({id:++S.seq,t:k}));T.aids=Object.fromEntries(T.pa.map(a=>[a,1]));T.score=0;T.played=0;T.skip=T.shield=T.force=false});
  buildBoard();S.turn=Math.random()*nT()|0;S.used={};S.q=null;S.pend=null;S.res=null;S.screen='board';
  logEv(`بدت اللعبة، ويبدأ ${nm(S.turn)}`);render();snd('start');
  if(ROLE==='screen'){
-  openModal(`<h3 class="mt">توزعت الحقارات</h3>${S.teams.map((T,i)=>`<div class="deal t${i}"><span class="pill">${esc(T.name)}</span><div class="chips big2">${T.hand.map(c=>`<span class="chip">${ico(HAQ[c.t].i)}${HAQ[c.t].n}</span>`).join('')}</div></div>`).join('')}<p>القرعة طلعت: يبدأ <b>${esc(nm(S.turn))}</b></p><div class="mbtn"><button class="big w" data-act="m-close">يلا!</button></div>`,true,false,'deal');
+  openModal(`<h3 class="mt">جاهزين؟</h3>${S.teams.map((T,i)=>`<div class="deal t${i}"><span class="pill">${esc(T.name)}</span><div class="chips big2">${T.hand.map(c=>`<span class="chip">${ico(HAQ[c.t].i)}${HAQ[c.t].n}</span>`).join('')}${Object.keys(T.aids).map(a=>`<span class="chip ac">${ico(AIDS[a].i)}${AIDS[a].n}</span>`).join('')}</div></div>`).join('')}<p>القرعة طلعت: يبدأ <b>${esc(nm(S.turn))}</b></p><div class="mbtn"><button class="big w" data-act="m-close">يلا!</button></div>`,true,false,'deal');
   setTimeout(()=>{if(mKind==='deal')closeModal()},9000);
  }
 }
@@ -768,9 +863,9 @@ function pickCat(id){if(S.screen!=='draft'||!CAT[id]||S.cats.length>=S.n*S.per||
 function draftUndo(){if(S.screen!=='draft'||!S.cats.length)return;snap();S.cats.pop();render()}
 function draftRand(){if(S.screen!=='draft')return;snap();const rest=shuffle(okCats().filter(x=>!S.cats.includes(x)));while(S.cats.length<S.n*S.per&&rest.length)S.cats.push(rest.pop());render();if(S.cats.length<S.n*S.per)toast('ما فيه فئات كافية فيها أسئلة جديدة')}
 function setScores(vals){if(!Array.isArray(vals))return;snap();vals.forEach((v,i)=>{const x=parseInt(v,10);if(S.teams[i]&&!isNaN(x))S.teams[i].score=x});render()}
-function keepNew(scr){const o=S;S=fresh();S.n=o.n;S.per=o.per;S.time=o.time;S.chance=o.chance;S.teams=o.teams.map(T=>mkTeam(T.name));S.screen=scr;hist=[]}
+function keepNew(scr){const o=S;S=fresh();S.n=o.n;S.per=o.per;S.time=o.time;S.chance=o.chance;S.teams=o.teams.map(T=>Object.assign(mkTeam(T.name),{ph:(T.ph||[]).filter(k=>HAQ[k]).slice(0,PICKN),pa:(T.pa||[]).filter(k=>AIDS[k]).slice(0,PICKN)}));S.screen=scr;hist=[]}
 function toSetup(){keepNew('setup');saved=null;try{localStorage.removeItem(KEY)}catch(e){}closeModal();fillSetup();render()}
-function again(){keepNew('draft');render()}
+function again(){keepNew('load');render()}
 function endGame(){if(S.screen!=='board'&&S.screen!=='q')return;snap();S.q=null;S.pend=null;S.screen='end';closeModal();render();snd('win')}
 function resume(){if(!saved)return;S=saved;saved=null;hist=[];if(S.q)S.q.paused=true;render();toast(S.q?'الوقت موقّف، كمّلوه لما تجهزون':'رجعنا للعبة')}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());if(S.q)S.q.paused=true;closeSheet();if(mKind==='tgt')closeModal();render();toast('رجعنا خطوة لورا')}
@@ -782,7 +877,7 @@ function handHTML(t){
 }
 function aidsHTML(t){
  const T=S.teams[t];
- return '<h4>الفزعات</h4>'+Object.keys(AIDS).map(a=>{const A=AIDS[a],n=T.aids[a],why=canAid(t,a);return `<button class="ad${why?' off':''}" data-act="aid" data-t="${t}" data-a="${a}">${ico(A.i)}<span><b>${A.n}${n>1?' ×'+n:''}</b><small>${n?A.d:'خلصت'}</small></span></button>`}).join('');
+ return '<h4>الفزعات</h4>'+Object.keys(AIDS).filter(a=>a in T.aids).map(a=>{const A=AIDS[a],n=T.aids[a],why=canAid(t,a);return `<button class="ad${why?' off':''}" data-act="aid" data-t="${t}" data-a="${a}">${ico(A.i)}<span><b>${A.n}${n>1?' ×'+n:''}</b><small>${n?A.d:'خلصت'}</small></span></button>`}).join('');
 }
 function teamStat(t){
  const T=S.teams[t],q=S.q,s=[];
@@ -814,7 +909,7 @@ function effs(q){
  if(e.mute!=null)a.push(['mute',`لاعب من ${nm(e.mute)} مسكّت`]);
  if(e.cut!=null)a.push(['cut',`قصّ على ${nm(e.cut)}`]);
  if(e.trap!=null)a.push(['trap',`ورطة على ${nm(e.trap)}`]);
- ['call','two','dbl'].forEach(k=>(e[k]||[]).forEach(t=>a.push([AIDS[k].i,`${AIDS[k].n}: ${nm(t)}`])));
+ Object.keys(AIDS).forEach(k=>(e[k]||[]).forEach(t=>a.push([AIDS[k].i,`${AIDS[k].n}: ${nm(t)}`])));
  return a.map(([i,s])=>`<span class="eff">${ico(i)}${esc(s)}</span>`).join('');
 }
 function qView(){
@@ -824,8 +919,8 @@ function qView(){
  let ctl;
  if(rm)ctl=`<p class="rmnote">${ico('remote')}الحكم يدير السؤال من الجوال</p>`;
  else if(sh)ctl=`<p class="ask">منو جاوب صح؟</p><div class="who3">${S.teams.map((T,i)=>`<button class="big bt t${i}" data-act="win" data-w="${i}">${esc(T.name)}<small>+${gain(q,i)}</small></button>`).join('')}<button class="big ghost" data-act="win" data-w="-1">محد<small>${q.e.trap!=null?'−'+q.v+' على '+esc(nm(q.e.trap)):'بدون نقاط'}</small></button></div>`;
- else ctl=`<div class="qctl"><button class="big" data-act="reveal">اكشف الجواب</button>${q.stage==='main'?`<button class="big ghost" data-act="chance">غلط، ${esc(chanceLab(q))}</button>`:''}<button class="big ghost" data-act="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button>${q.stage==='main'?'<button class="lnk" data-act="cancelq">رجوع للوحة</button>':''}</div>`;
- return `<div class="qv ${ch?'tx':'t'+q.ans}"><div class="qhead"><span class="qcat">${esc(c.n)}</span><span class="qval disp">${q.v}</span></div>${who}<div class="qmid${sh?' sh':''}">${ring}<p class="qtext">${esc(x[1])}</p></div>${ef?`<div class="effs">${ef}</div>`:''}${sh?`<div class="ans"><small>الجواب</small><b>${esc(x[2])}</b></div>`:''}${ctl}</div>`;
+ else ctl=`<div class="qctl"><button class="big" data-act="reveal">اكشف الجواب</button>${q.stage==='main'?`<button class="big ghost" data-act="chance">${esc(wrongLab(q))}</button>`:''}<button class="big ghost" data-act="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button>${q.stage==='main'?'<button class="lnk" data-act="cancelq">رجوع للوحة</button>':''}</div>`;
+ return `<div class="qv ${ch?'tx':'t'+q.ans}"><div class="qhead"><span class="qcat">${esc(c.n)}</span><span class="qval disp">${q.v}</span></div>${who}<div class="qmid${sh?' sh':''}">${ring}<p class="qtext">${esc(x[1])}</p></div>${(q.e.hint||[]).length&&!sh?`<div class="hint2">${ico('hint')}${esc(hintOf(x[2]))}</div>`:''}${ef?`<div class="effs">${ef}</div>`:''}${sh?`<div class="ans"><small>الجواب</small><b>${esc(x[2])}</b></div>`:''}${ctl}</div>`;
 }
 function drawTime(){
  const q=S.q,r=$('#ring');if(!q||!r)return;
@@ -833,10 +928,23 @@ function drawTime(){
  $('#rfg').style.strokeDashoffset=(326.73*(1-f)).toFixed(1);$('#secs').textContent=Math.ceil(L);
  r.classList.toggle('low',L<=5&&!q.paused);r.classList.toggle('pz',q.paused);
 }
+function renderLoad(){
+ const t=Math.min(S.lt||0,nT()-1),T=S.teams[t],ph=T.ph||[],pa=T.pa||[],last=t===nT()-1;
+ $('#ldBox').className='ld t'+t;
+ $('#lTitle').innerHTML=`دور <span class="pill">${esc(T.name)}</span> يختار`;
+ $('#lSub').textContent=`كل فريق يختار 3 حقارات و3 فزعات قبل ما تختارون الفئات. الفريق ${t+1} من ${nT()}.`;
+ const cnt=(el,n)=>{el.textContent=`${n} من ${PICKN}`;el.classList.toggle('ok',n===PICKN)};cnt($('#lhN'),ph.length);cnt($('#laN'),pa.length);
+ const card=(k,X,on,full,act,tag,cls)=>`<button class="lc${cls}${on?' on':''}${full?' full':''}" data-act="${act}" data-k="${k}" aria-pressed="${on}">${ico(X.i)}<span><b>${X.n}</b><small>${X.d}</small><i>${tag}</i></span>${on?`<span class="okm">${ico('check')}</span>`:''}</button>`;
+ $('#lHaq').innerHTML=Object.keys(HAQ).map(k=>card(k,HAQ[k],ph.includes(k),!ph.includes(k)&&ph.length>=PICKN,'lh',WHEN[HAQ[k].w],'')).join('');
+ $('#lAid').innerHTML=Object.keys(AIDS).map(k=>card(k,AIDS[k],pa.includes(k),!pa.includes(k)&&pa.length>=PICKN,'la',AIDS[k].m?'وقت سؤالكم قبل الفرصة':'وقت سؤالكم',' ad2')).join('');
+ $('#lNext').disabled=!lReady(T);$('#lNext').textContent=last?(S.quick?'تم، يلا نبدأ':'تم، اختاروا الفئات'):`تم، دور ${nm(t+1)}`;
+ $('#lPrev').hidden=t<1;
+ $('#lReady').innerHTML=S.teams.map((X,i)=>{const a=X.ph||[],b=X.pa||[];return `<div class="lr t${i}${i===t?' cur':''}"><span class="pill">${esc(X.name)}</span><div class="chips">${a.map(k=>`<span class="chip">${ico(HAQ[k].i)}${HAQ[k].n}</span>`).join('')}${b.map(k=>`<span class="chip ac">${ico(AIDS[k].i)}${AIDS[k].n}</span>`).join('')}${a.length||b.length?'':'<span class="none">ما اختاروا للحين</span>'}</div></div>`}).join('');
+}
 function renderDraft(){
  const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n,okN=okCats().length,avail=okCats().filter(id=>!S.cats.includes(id)).length,short=!done&&avail<tot-n;
  $('#dTitle').innerHTML=done?'الفئات جاهزة':`دور <span class="pill t${dr}">${esc(nm(dr))}</span> يختار فئة`;
- $('#dSub').textContent=done?'اضغطوا «يلا نبدأ» وتتوزع الحقارات':short?(okN?`ما يكفي: فيه ${catTxt(okN)} بس فيها أسئلة جديدة، وتحتاجون ${tot}. قللوا الفرق أو الفئات من الإعدادات، أو صفّروا السجل من «بنك الأسئلة».`:'كل الفئات خلصت أسئلتها الجديدة. تقدرون تصفّرون السجل من «بنك الأسئلة».'):`الاختيار ${Math.floor(n/S.n)+1} من ${S.per} لكل فريق · ${n} من ${tot}`;
+ $('#dSub').textContent=done?'اضغطوا «يلا نبدأ» وتبدأ اللعبة':short?(okN?`ما يكفي: فيه ${catTxt(okN)} بس فيها أسئلة جديدة، وتحتاجون ${tot}. قللوا الفرق أو الفئات من الإعدادات، أو صفّروا السجل من «بنك الأسئلة».`:'كل الفئات خلصت أسئلتها الجديدة. تقدرون تصفّرون السجل من «بنك الأسئلة».'):`الاختيار ${Math.floor(n/S.n)+1} من ${S.per} لكل فريق · ${n} من ${tot}`;
  $('#catGrid').innerHTML=CATS.map(c=>{const i=S.cats.indexOf(c.id),by=i<0?-1:i%S.n,g=gamesLeft(c.id),ex=by<0&&g<1;return `<button class="cc${by>=0?' on t'+by:''}" data-act="pick" data-c="${esc(c.id)}"${by>=0||done||ex?' disabled':''}><b class="disp">${esc(c.n)}</b><span>${esc(c.s)}</span><em>${by>=0?esc(nm(by)):lvlTxt(c.id)}</em></button>`}).join('');
  $('#dGo').disabled=!done;$('#dUndo').disabled=!n;$('#dRand').disabled=done;
 }
@@ -869,9 +977,10 @@ function askTarget(t,id,k,ts){
 function render(){
  if(ROLE!=='screen')return;
  const g=S.screen==='board'||S.screen==='q';
- $('#setup').hidden=S.screen!=='setup';$('#draft').hidden=S.screen!=='draft';$('#game').hidden=!g;$('#end').hidden=S.screen!=='end';
+ $('#setup').hidden=S.screen!=='setup';$('#load').hidden=S.screen!=='load';$('#draft').hidden=S.screen!=='draft';$('#game').hidden=!g;$('#end').hidden=S.screen!=='end';
  renderTop();
  if(S.screen==='draft')renderDraft();
+ if(S.screen==='load')renderLoad();
  if(g){renderTeams();$('#center').innerHTML=S.screen==='q'?qView():boardView();fitBoard()}
  if(S.screen==='q'){drawTime();startTick()}else stopTick();
  if(S.screen==='end')renderEnd();
@@ -1025,6 +1134,8 @@ document.addEventListener('click',e=>{
   case 'react':doAct({act:'react',c:d.c});break;
   case 'win':doAct({act:'win',w:+d.w});break;
   case 'pick':doAct({act:'pick',c:d.c});break;
+  case 'lh':case 'la':doAct({act:a,k:d.k});break;
+  case 'lrand':case 'lall':case 'lnext':case 'lprev':doAct({act:a});break;
   case 'pause':case 'chance':case 'reveal':case 'cancelq':case 'dundo':case 'drand':case 'dgo':case 'undo':case 'again':case 'tosetup':doAct({act:a});break;
   case 'quick':doAct({act:'setup',cfg:readForm(),quick:true});break;
   case 'resume':resume();break;
@@ -1076,7 +1187,7 @@ function onScreen(m){
  else if(m.type==='seenreset'){SEEN.clear();saveSeen();if(R.has)renderRemote()}
 }
 function remoteStart(){
- document.body.classList.add('rm');['#setup','#draft','#game','#end'].forEach(s=>$(s).hidden=true);$('#remote').hidden=false;
+ document.body.classList.add('rm');['#setup','#load','#draft','#game','#end'].forEach(s=>$(s).hidden=true);$('#remote').hidden=false;
  renderRemote();
  if(R.code.length!==6){R.st='nocode';renderRemote();return}
  if(BC){const ch=new BroadcastChannel('hq-'+R.code);R.conn={open:true,send:m=>ch.postMessage({to:'h',m})};ch.onmessage=e=>{if(e.data&&e.data.to==='r')onScreen(e.data.m)};R.st='on';R.conn.send({act:'hello',seen:[...SEEN]});renderRemote();return}
@@ -1110,7 +1221,12 @@ function rPerHTML(n){const mx=perMax(n);return Array.from({length:mx-1},(_,i)=>i
 function rMain(){
  const sc=S.screen;
  if(sc==='setup'){
-  return `<div class="rc2"><h3>إعداد اللعبة</h3><label class="fl" for="rn">عدد الفرق<select id="rn" data-keep>${[2,3,4,5,6].map(v=>`<option value="${v}">${v===2?'فريقين':v+' فرق'}</option>`).join('')}</select></label><div class="names" id="rnames">${rNamesHTML(2)}</div><label class="fl" for="rper">الفئات لكل فريق<select id="rper" data-keep>${rPerHTML(2)}</select></label><div class="row2"><label class="fl" for="rtm">وقت الإجابة<select id="rtm" data-keep>${[30,45,60,90].map(v=>`<option value="${v}"${v===60?' selected':''}>${v} ثانية</option>`).join('')}</select></label><label class="fl" for="rtc">وقت الفرصة<select id="rtc" data-keep>${[15,20,30].map(v=>`<option value="${v}"${v===20?' selected':''}>${v} ثانية</option>`).join('')}</select></label></div><div class="btns"><button class="big gold" data-r="setup">اختاروا الفئات</button><button class="big" data-r="setupq">بدء سريع</button></div></div>`;
+  return `<div class="rc2"><h3>إعداد اللعبة</h3><label class="fl" for="rn">عدد الفرق<select id="rn" data-keep>${[2,3,4,5,6].map(v=>`<option value="${v}">${v===2?'فريقين':v+' فرق'}</option>`).join('')}</select></label><div class="names" id="rnames">${rNamesHTML(2)}</div><label class="fl" for="rper">الفئات لكل فريق<select id="rper" data-keep>${rPerHTML(2)}</select></label><div class="row2"><label class="fl" for="rtm">وقت الإجابة<select id="rtm" data-keep>${[30,45,60,90].map(v=>`<option value="${v}"${v===60?' selected':''}>${v} ثانية</option>`).join('')}</select></label><label class="fl" for="rtc">وقت الفرصة<select id="rtc" data-keep>${[15,20,30].map(v=>`<option value="${v}"${v===20?' selected':''}>${v} ثانية</option>`).join('')}</select></label></div><div class="btns"><button class="big gold" data-r="setup">اختاروا الحقارات</button><button class="big" data-r="setupq">بدء سريع</button></div></div>`;
+ }
+ if(sc==='load'){
+  const t=Math.min(S.lt||0,nT()-1),T=S.teams[t],ph=T.ph||[],pa=T.pa||[],last=t===nT()-1;
+  const it=(k,X,on,full,r)=>`<button class="${on?'on':''}${full?' full':''}" data-r="${r}" data-k="${k}" aria-pressed="${on}">${ico(X.i)}<span><b>${X.n}</b><small>${X.d}</small></span></button>`;
+  return `<div class="rc2 rq t${t}"><h3>دور <span class="pill">${esc(T.name)}</span> يختار</h3><p class="rlog">3 حقارات و3 فزعات · الفريق ${t+1} من ${nT()}</p><p class="rph">الحقارات<span>${ph.length} من ${PICKN}</span></p><div class="rpick">${Object.keys(HAQ).map(k=>it(k,HAQ[k],ph.includes(k),!ph.includes(k)&&ph.length>=PICKN,'lh')).join('')}</div><p class="rph">الفزعات<span>${pa.length} من ${PICKN}</span></p><div class="rpick ra2">${Object.keys(AIDS).map(k=>it(k,AIDS[k],pa.includes(k),!pa.includes(k)&&pa.length>=PICKN,'la')).join('')}</div><div class="btns"><button class="big gold" data-r="lnext"${lReady(T)?'':' disabled'}>${last?(S.quick?'تم، يلا نبدأ':'تم، اختاروا الفئات'):'تم، الفريق اللي بعده'}</button><button class="big ghost" data-r="lrand">كمّل اختيارهم عشوائي</button><button class="big ghost" data-r="lall">كمّل الباقي عشوائي</button>${t?'<button class="big ghost" data-r="lprev">الفريق اللي قبل</button>':''}</div></div>`;
  }
  if(sc==='draft'){
   const tot=S.n*S.per,n=S.cats.length,done=n>=tot,dr=n%S.n;
@@ -1122,7 +1238,7 @@ function rMain(){
  }
  if(sc==='q'&&S.q){
   const q=S.q,x=qOf(q.c,q.slot),sh=q.stage==='shown',ch=q.stage==='chance',ef=effs(q);
-  return `<div class="rc2 rq ${ch?'tx':'t'+q.ans}"><div class="rqh"><span>${esc(CAT[q.c].n)}</span><span class="qval disp">${q.v}</span></div><p><span class="pill">${sh?'الجواب ظاهر بالشاشة':ch?esc(chanceLab(q)):'يجاوب: '+esc(nm(q.ans))}</span></p><p class="rqt">${esc(x[1])}</p><div class="rans"><small>الجواب (لك بس)</small><b>${esc(x[2])}</b></div>${sh?'':`<div class="rtime"><span class="disp" id="rT">${Math.ceil(Math.max(0,q.left))}</span><button class="big ghost" data-r="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button></div>`}${ef?`<div class="effs">${ef}</div>`:''}<p class="ask">منو جاوب صح؟</p><div class="rwin">${S.teams.map((T,i)=>`<button class="big bt t${i}" data-r="win" data-w="${i}">${esc(T.name)}<small>+${gain(q,i)}</small></button>`).join('')}<button class="big ghost" data-r="win" data-w="-1">محد<small>${q.e.trap!=null?'−'+q.v+' على '+esc(nm(q.e.trap)):'بدون نقاط'}</small></button></div><div class="btns">${q.stage==='main'?`<button class="big ghost" data-r="chance">غلط، ${esc(chanceLab(q))}</button>`:''}${sh?'':'<button class="big ghost" data-r="reveal">اعرض الجواب بالشاشة</button>'}<button class="big ghost" data-r="cancelq">رجوع للوحة</button></div></div>`;
+  return `<div class="rc2 rq ${ch?'tx':'t'+q.ans}"><div class="rqh"><span>${esc(CAT[q.c].n)}</span><span class="qval disp">${q.v}</span></div><p><span class="pill">${sh?'الجواب ظاهر بالشاشة':ch?esc(chanceLab(q)):'يجاوب: '+esc(nm(q.ans))}</span></p><p class="rqt">${esc(x[1])}</p><div class="rans"><small>الجواب (لك بس)</small><b>${esc(x[2])}</b></div>${sh?'':`<div class="rtime"><span class="disp" id="rT">${Math.ceil(Math.max(0,q.left))}</span><button class="big ghost" data-r="pause">${q.paused?'كمّل الوقت':'وقّف الوقت'}</button></div>`}${ef?`<div class="effs">${ef}</div>`:''}<p class="ask">منو جاوب صح؟</p><div class="rwin">${S.teams.map((T,i)=>`<button class="big bt t${i}" data-r="win" data-w="${i}">${esc(T.name)}<small>+${gain(q,i)}</small></button>`).join('')}<button class="big ghost" data-r="win" data-w="-1">محد<small>${q.e.trap!=null?'−'+q.v+' على '+esc(nm(q.e.trap)):'بدون نقاط'}</small></button></div><div class="btns">${q.stage==='main'?`<button class="big ghost" data-r="chance">${esc(wrongLab(q))}</button>`:''}${sh?'':'<button class="big ghost" data-r="reveal">اعرض الجواب بالشاشة</button>'}<button class="big ghost" data-r="cancelq">رجوع للوحة</button></div></div>`;
  }
  if(sc==='end'){
   const E=endInfo();
@@ -1149,7 +1265,7 @@ function renderRemote(){
   const pk=R.pick&&S.teams[R.pick.t]?`<div class="rc2 warn"><h3>«${HAQ[R.pick.k].n}» من ${esc(nm(R.pick.t))} على أي فريق؟</h3><div class="btns">${targets(R.pick.t,R.pick.k).map(g=>`<button class="big bt t${g}" data-r="tgt" data-g="${g}">${esc(nm(g))}</button>`).join('')}<button class="big ghost" data-r="tgx">إلغاء</button></div></div>`:'';
   const ed=R.edit?`<div class="rc2"><h3>تعديل النقاط</h3><div class="mform">${S.teams.map((T,i)=>`<label for="rs${i}">${esc(T.name)}<input id="rs${i}" data-keep type="number" inputmode="numeric" step="100" value="${T.score}"></label>`).join('')}</div><div class="btns"><button class="big" data-r="save">حفظ</button><button class="big ghost" data-r="edit">إلغاء</button></div></div>`:'';
   const g=S.screen==='board'||S.screen==='q';
-  b.innerHTML=`${S.screen!=='setup'&&S.screen!=='draft'?`<div class="rsc">${S.teams.map((T,i)=>`<span class="t${i}${isOn(i)?' on':''}">${esc(T.name)} <b class="disp">${T.score}</b></span>`).join('')}</div>`:''}${S.log?`<p class="rlog">آخر شي: ${esc(S.log.txt)}</p>`:''}${pend}${pk}${ed}${rMain()}${rTeams()}<div class="rfoot"><button class="big ghost" data-r="undo">تراجع</button>${g?'<button class="big ghost" data-r="edit">تعديل النقاط</button>':''}<button class="big ghost" data-r="snd">صوت الشاشة</button>${g?`<button class="big ${R.cEnd?'gold':'ghost'}" data-r="end">${R.cEnd?'متأكد؟ إنهاء':'إنهاء اللعبة'}</button>`:''}</div>`;
+  b.innerHTML=`${!['setup','load','draft'].includes(S.screen)?`<div class="rsc">${S.teams.map((T,i)=>`<span class="t${i}${isOn(i)?' on':''}">${esc(T.name)} <b class="disp">${T.score}</b></span>`).join('')}</div>`:''}${S.log?`<p class="rlog">آخر شي: ${esc(S.log.txt)}</p>`:''}${pend}${pk}${ed}${rMain()}${rTeams()}<div class="rfoot"><button class="big ghost" data-r="undo">تراجع</button>${g?'<button class="big ghost" data-r="edit">تعديل النقاط</button>':''}<button class="big ghost" data-r="snd">صوت الشاشة</button>${g?`<button class="big ${R.cEnd?'gold':'ghost'}" data-r="end">${R.cEnd?'متأكد؟ إنهاء':'إنهاء اللعبة'}</button>`:''}</div>`;
   const rn=$('#rn');
   if(rn){if(keep.rn)rn.value=keep.rn;$('#rnames').innerHTML=rNamesHTML(+rn.value);$('#rper').innerHTML=rPerHTML(+rn.value)}
  }
@@ -1174,6 +1290,8 @@ document.addEventListener('click',e=>{
   case 'react':rSend({act:'react',c:d.c});break;
   case 'win':rSend({act:'win',w:+d.w});break;
   case 'pick':rSend({act:'pick',c:d.c});break;
+  case 'lh':case 'la':{const T=S.teams[S.lt]||{},arr=(a==='lh'?T.ph:T.pa)||[];if(!arr.includes(d.k)&&arr.length>=PICKN){toast(a==='lh'?'3 حقارات بس. شيل وحدة أول':'3 فزعات بس. شيل وحدة أول');break}rSend({act:a,k:d.k});break}
+  case 'lrand':case 'lall':case 'lnext':case 'lprev':rSend({act:a});break;
   case 'pause':case 'chance':case 'reveal':case 'cancelq':case 'dundo':case 'drand':case 'dgo':case 'undo':case 'again':case 'tosetup':case 'snd':rSend({act:a});break;
   case 'setup':case 'setupq':rSend({act:'setup',quick:a==='setupq',cfg:rForm()});break;
   case 'edit':R.edit=!R.edit;renderRemote();break;
